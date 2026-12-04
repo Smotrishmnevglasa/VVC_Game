@@ -49,9 +49,27 @@ export function recipeRank(recipe, week) {
   return Math.max(1, ...ids.map((id) => week.ingredients.find((x) => x.id === id)?.minRank || 1));
 }
 
-// board = { base: id|null, layers: [{id, qty}] }
+// Каждая порция занимает своё место в стопке слоёв, от низа к верху.
 export function emptyBoard() {
   return { base: null, layers: [] };
+}
+
+export function portionCount(board, id) {
+  return board.layers.filter((layer) => layer.id === id).length;
+}
+
+export function groupedLayers(board) {
+  const groups = new Map();
+  for (const layer of board.layers) {
+    const group = groups.get(layer.id);
+    if (!group) {
+      groups.set(layer.id, { ...layer, qty: 1 });
+      continue;
+    }
+    group.qty += 1;
+    if (layer.cook && layer.cook !== 'ok') group.cook = layer.cook;
+  }
+  return [...groups.values()];
 }
 
 export function tapIngredient(board, ing) {
@@ -60,10 +78,10 @@ export function tapIngredient(board, ing) {
     board.base = ing.id; // другая подложка заменяет текущую
     return 'base';
   }
-  const layer = board.layers.find((l) => l.id === ing.id);
-  if (!layer) { board.layers.push({ id: ing.id, qty: 1 }); return 'add'; }
-  if (layer.qty < 2) { layer.qty = 2; return 'more'; }
-  return 'max';
+  const qty = portionCount(board, ing.id);
+  if (qty >= 2) return 'max';
+  board.layers.push({ id: ing.id });
+  return qty ? 'more' : 'add';
 }
 
 // Степень прожарки по доле времени на сковороде.
@@ -73,16 +91,17 @@ export function doneness(p) {
   return 'burnt';
 }
 
-// Снятое со сковороды кладём на доску. Если такой слой уже есть, это «побольше»;
-// прожарку берём худшую из двух порций.
+// Каждая снятая со сковороды порция становится новым слоем.
 export function addCooked(board, id, qty, cook) {
-  const layer = board.layers.find((l) => l.id === id);
-  if (!layer) { board.layers.push({ id, qty: Math.min(2, qty), cook }); return; }
-  layer.qty = Math.min(2, layer.qty + qty);
-  if (cook !== 'ok') layer.cook = cook;
+  const count = Math.min(qty, 2 - portionCount(board, id));
+  for (let i = 0; i < count; i++) board.layers.push({ id, cook });
 }
 
-export function removeLayer(board, id) {
+export function removeLayer(board, id, portion) {
+  if (portion) {
+    board.layers = board.layers.filter((layer) => layer !== portion);
+    return;
+  }
   if (board.base === id) board.base = null;
   board.layers = board.layers.filter((l) => l.id !== id);
 }
@@ -97,7 +116,8 @@ export function score(board, order, week) {
   const lines = [];
   let acc = ACCURACY.start;
   const minus = (type, id, text, d) => { acc -= d; lines.push({ type, id, text, delta: -d }); };
-  const onBoard = board.layers.map((l) => l.id);
+  const layers = groupedLayers(board);
+  const onBoard = layers.map((l) => l.id);
 
   if (board.base !== order.base) {
     minus('noBase', order.base, `Нет основы: ${name(order.base)}`, ACCURACY.missing);
@@ -107,10 +127,10 @@ export function score(board, order, week) {
     if (!onBoard.includes(id)) minus('missing', id, `Не хватает: ${name(id)}`, ACCURACY.missing);
   }
   for (const id of order.more) {
-    const l = board.layers.find((x) => x.id === id);
+    const l = layers.find((x) => x.id === id);
     if (l && l.qty < 2) minus('notMore', id, `Мало: ${name(id)}, просили побольше`, ACCURACY.notMore);
   }
-  for (const l of board.layers) {
+  for (const l of layers) {
     if (!order.need.includes(l.id) || !l.cook || l.cook === 'ok') continue;
     if (l.cook === 'raw') minus('raw', l.id, `Не дожарено: ${name(l.id)}`, ACCURACY.cook);
     else minus('burnt', l.id, `Подгорело: ${name(l.id)}`, ACCURACY.cook);

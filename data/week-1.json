@@ -5,38 +5,38 @@
     "name": "Боул с индейкой",
     "img": "img/scenes/bowl.jpg"
   },
-  "next": {
-    "name": "Ролл с курицей",
-    "img": "img/dishes/roll.svg"
-  },
   "counter": {
-    "img": "img/scenes/counter-week-1.jpg",
+    "img": "img/cooking/counter.webp",
     "ratio": "4 / 5",
     "labels": true
   },
+  "guestHall": "img/cafe/hall.webp",
   "people": [
     {
-      "img": "img/scenes/guest.jpg"
+      "img": "img/cafe/guest-1.webp"
     },
     {
-      "img": "img/scenes/guest-2.jpg"
+      "img": "img/cafe/guest-2.webp"
     },
     {
-      "img": "img/scenes/guest-3.jpg",
+      "img": "img/cafe/guest-3.webp",
+      "fem": true
+    },
+    {
+      "img": "img/cafe/guest-4.webp"
+    },
+    {
+      "img": "img/cafe/guest-5.webp",
       "fem": true
     }
   ],
   "dishes": {
     "burger": {
-      "name": "Бургер",
+      "name": "Бургеры",
       "base": "bun"
     },
     "bowl": {
-      "name": "Боул",
-      "base": "bowl"
-    },
-    "dessert": {
-      "name": "Десерт",
+      "name": "Боулы",
       "base": "bowl"
     }
   },
@@ -50,44 +50,60 @@
         1,
         1
       ],
-      "layer": "img/build/bun-bottom.svg",
-      "layerTop": "img/build/bun-top.svg"
+      "layer": "img/cooking/burger/bun-bottom.webp",
+      "layerOverlap": 17,
+      "layerTop": "img/cooking/burger/bun-top.webp"
     },
     {
       "id": "beef",
       "name": "Говядина",
       "kind": "protein",
-      "img": "img/ingredients/beef.svg",
+      "img": "img/cooking/fry/beef-raw.webp",
       "slot": [
         1,
         2
       ],
       "cook": "fry",
-      "layer": "img/build/beef.svg"
+      "fryArt": [
+        "img/cooking/fry/beef-raw.webp",
+        "img/cooking/fry/beef-seared.webp"
+      ],
+      "layer": "img/cooking/burger/beef.webp",
+      "layerOverlap": 19
     },
     {
       "id": "chicken",
       "name": "Курица",
       "kind": "protein",
-      "img": "img/ingredients/chicken.svg",
+      "img": "img/cooking/fry/chicken-raw.webp",
       "slot": [
         1,
         3
       ],
       "cook": "fry",
-      "layer": "img/build/chicken.svg"
+      "fryArt": [
+        "img/cooking/fry/chicken-raw.webp",
+        "img/cooking/fry/chicken-seared.webp"
+      ],
+      "layer": "img/cooking/burger/chicken.webp",
+      "layerOverlap": 18
     },
     {
       "id": "turkey",
       "name": "Индейка",
       "kind": "protein",
-      "img": "img/ingredients/turkey.svg",
+      "img": "img/cooking/fry/turkey-raw.webp",
       "slot": [
         1,
         4
       ],
       "cook": "fry",
-      "layer": "img/build/turkey.svg"
+      "fryArt": [
+        "img/cooking/fry/turkey-raw.webp",
+        "img/cooking/fry/turkey-seared.webp"
+      ],
+      "layer": "img/cooking/burger/turkey.webp",
+      "layerOverlap": 19
     },
     {
       "id": "bacon",
@@ -101,7 +117,12 @@
       "minRank": 2,
       "station": "grill",
       "cook": "fry",
-      "layer": "img/build/bacon.svg"
+      "fryArt": [
+        "img/cooking/fry/bacon-raw.webp",
+        "img/cooking/fry/bacon-seared.webp"
+      ],
+      "layer": "img/cooking/burger/bacon.webp",
+      "layerOverlap": 15
     },
     {
       "id": "bowl",
@@ -144,7 +165,8 @@
         2,
         5
       ],
-      "layer": "img/build/sauce_tomato.svg"
+      "layer": "img/cooking/burger/sauce_tomato.webp",
+      "layerOverlap": 9
     },
     {
       "id": "sauce_white",
@@ -155,19 +177,22 @@
         3,
         5
       ],
-      "layer": "img/build/sauce_white.svg"
+      "layer": "img/cooking/burger/sauce_white.webp",
+      "layerOverlap": 8
     },
     {
-      "id": "yogurt",
-      "name": "Йогурт",
-      "kind": "dessert",
-      "img": "img/ingredients/yogurt.svg",
+      "id": "mustard",
+      "name": "Горчица",
+      "kind": "sauce",
+      "img": "img/cooking/ingredients/mustard.webp",
       "slot": [
         4,
         5
       ],
       "minRank": 4,
-      "station": "dessert"
+      "station": "toppings",
+      "layer": "img/cooking/burger/mustard.webp",
+      "layerOverlap": 9
     },
     {
       "id": "cheese",
@@ -178,7 +203,8 @@
         5,
         1
       ],
-      "layer": "img/build/cheese.svg"
+      "layer": "img/cooking/burger/cheese.webp",
+      "layerOverlap": 23
     },
     {
       "id": "cucumber",
@@ -189,7 +215,8 @@
         5,
         2
       ],
-      "layer": "img/build/cucumber.svg"
+      "layer": "img/cooking/burger/cucumber.webp",
+      "layerOverlap": 12
     },
     {
       "id": "lettuce",
@@ -200,7 +227,8 @@
         5,
         3
       ],
-      "layer": "img/build/lettuce.svg"
+      "layer": "img/cooking/burger/lettuce.webp",
+      "layerOverlap": 15
     },
     {
       "id": "tomato",
@@ -211,19 +239,22 @@
         5,
         4
       ],
-      "layer": "img/build/tomato.svg"
+      "layer": "img/cooking/burger/tomato.webp",
+      "layerOverlap": 15
     },
     {
-      "id": "berries",
-      "name": "Ягоды",
-      "kind": "dessert",
-      "img": "img/ingredients/berries.svg",
+      "id": "red_onion",
+      "name": "Красный лук",
+      "kind": "side",
+      "img": "img/cooking/ingredients/red-onion.webp",
       "slot": [
         5,
         5
       ],
       "minRank": 4,
-      "station": "dessert"
+      "station": "toppings",
+      "layer": "img/cooking/burger/red-onion.webp",
+      "layerOverlap": 11
     }
   ],
   "recipes": [
@@ -231,6 +262,7 @@
       "id": "burger-beef",
       "dish": "burger",
       "name": "Бургер с говядиной",
+      "img": "img/menu/burger-beef.webp",
       "items": [
         "beef",
         "cheese",
@@ -241,6 +273,7 @@
       "id": "burger-chicken",
       "dish": "burger",
       "name": "Бургер с курицей",
+      "img": "img/menu/burger-chicken.webp",
       "items": [
         "chicken",
         "lettuce",
@@ -251,6 +284,7 @@
       "id": "burger-turkey",
       "dish": "burger",
       "name": "Бургер с индейкой",
+      "img": "img/menu/burger-turkey.webp",
       "items": [
         "turkey",
         "tomato",
@@ -391,21 +425,22 @@
       "id": "g12",
       "minRank": 4,
       "recipe": "burger-turkey",
-      "text": "Бургер с индейкой: бекон и сыр добавьте, а томат не надо",
+      "text": "Бургер с индейкой, беконом, сыром и красным луком. Без томата",
       "no": [
         "tomato"
       ],
       "more": [],
       "add": [
         "bacon",
-        "cheese"
+        "cheese",
+        "red_onion"
       ]
     },
     {
       "id": "g13",
       "minRank": 4,
       "recipe": "burger-beef",
-      "text": "Бургер с говядиной: с беконом, двойной сыр, без кетчупа",
+      "text": "Бургер с говядиной, беконом и двойным сыром. Горчицу вместо кетчупа",
       "no": [
         "sauce_tomato"
       ],
@@ -413,7 +448,8 @@
         "cheese"
       ],
       "add": [
-        "bacon"
+        "bacon",
+        "mustard"
       ]
     }
   ],
@@ -467,15 +503,16 @@
       "label": "Блюдо недели",
       "name": "Боул с индейкой",
       "price": 250,
-      "img": "img/scenes/bowl.jpg"
+      "oldPrice": 417,
+      "img": "img/menu/turkey-bowl.webp"
     },
     {
       "id": "s-surplus",
       "kind": "surplus",
       "label": "Из излишков",
       "name": "Бургер с говядиной",
-      "price": 120,
-      "img": "img/scenes/burger.jpg"
+      "price": 360,
+      "img": "img/menu/burger-beef.webp"
     }
   ]
 }

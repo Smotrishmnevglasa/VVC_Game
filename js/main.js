@@ -1,11 +1,12 @@
 // Переключение экранов: вход, кухня, итог смены, магазин.
 import * as S from './state.js';
-import { RANKS, STATIONS, RANK_BAR_HEAD_START, SHIFT_SIZE, MISSION_POINTS } from './config.js';
+import { RANKS, STATIONS, RANK_BAR_HEAD_START, SHIFT_SIZE, MISSION_POINTS, MISSIONS_PER_DAY } from './config.js';
 import { newDay, missionDone, settle } from './missions.js';
 import { renderKitchen } from './kitchen-screen.js';
 import { renderShop } from './shop.js';
 import { initDemo } from './demo.js';
-import { openBook } from './book.js';
+import { renderBook } from './book.js';
+import { renderMenu } from './menu.js';
 import { h, icon, fmtMult, pts, toast } from './ui.js';
 
 const app = {
@@ -13,16 +14,11 @@ const app = {
   screen: 'home',
   root: null,
 
-  async loadWeek(n) {
-    const res = await fetch(`data/week-${n}.json`, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`Не нашёл data/week-${n}.json`);
-    this.week = await res.json();
-    S.update((s) => { s.week = n; });
-  },
-
   rank() { return S.currentRank(); },
 
-  // Игровой день: новый, если сменилась дата или неделя.
+  points() { return S.get().points; },
+
+  // Старые смены другой недели заменяются. Баланс и ранг хранятся отдельно.
   ensureDay() {
     const s = S.get();
     // Новый день, если сменились дата или неделя, или в данных недели больше нет гостя или миссии дня.
@@ -64,6 +60,7 @@ const app = {
     if (name === 'home') renderHome(this, root);
     else if (name === 'kitchen') renderKitchen(this, root);
     else if (name === 'summary') renderSummary(this, root);
+    else if (name === 'book') renderBook(this, root);
     else if (name === 'shop') renderShop(this, root);
   },
 
@@ -80,25 +77,22 @@ function opensText(r, week) {
   return items.length ? `${st.name.toLowerCase()}: ${items.join(', ')}` : st.name.toLowerCase();
 }
 
-function rankBar(paidWeeks, week) {
-  const r = S.rankOf(paidWeeks);
-  const i = RANKS.indexOf(r);
-  if (i === RANKS.length - 1) {
-    return { from: r, goal: r, fill: 1, ticks: [], note: 'Максимальный ранг. Открыты все ингредиенты' };
-  }
-  const goal = RANKS[Math.min(i + 2, RANKS.length - 1)];
-  const span = goal.weeks - r.weeks;
-  const pos = (w) => RANK_BAR_HEAD_START + (1 - RANK_BAR_HEAD_START) * (w - r.weeks) / span;
-  const next = RANKS[i + 1];
+function rankBar(paidWeeks, rank, week) {
+  const from = RANKS[0];
+  const goal = RANKS.at(-1);
+  const next = RANKS.find((r) => r.id > rank.id);
+  const pos = (weeks) => RANK_BAR_HEAD_START + (1 - RANK_BAR_HEAD_START) * Math.min(weeks / goal.weeks, 1);
+  const bar = { from, goal, fill: pos(paidWeeks), ticks: RANKS.slice(1).map((r) => ({ rank: r, at: pos(r.weeks) })) };
+  if (!next) return { ...bar, note: 'Открыты все ингредиенты' };
   const left = next.weeks - paidWeeks;
-  const ticks = RANKS.slice(i + 1, RANKS.indexOf(goal)).map((x) => ({ name: x.name, at: pos(x.weeks) }));
   return {
-    from: r, goal, fill: pos(paidWeeks), ticks,
-    note: `${next.name} через ${left} ${left === 1 ? 'неделю' : left < 5 ? 'недели' : 'недель'} заказов. Откроется ${opensText(next, week)}`,
+    ...bar,
+    note: `${next.name} откроется через ${left === 1 ? 'неделю' : `${left} ${left < 5 ? 'недели' : 'недель'}`} заказов`,
+    unlock: `Откроется ${opensText(next, week)}`,
   };
 }
 
-function missionCard(app, m, day) {
+function missionCard(m, day) {
   const p = Math.min(day.progress[m.id] || 0, m.target);
   const done = missionDone(day, m);
   return h('li', { class: `mission ${done ? 'is-done' : ''}` },
@@ -114,60 +108,63 @@ function renderHome(app, root) {
   const day = app.ensureDay();
   const rank = app.rank();
   const w = app.week;
-  const bar = rankBar(s.paidWeeks, w);
+  const bar = rankBar(s.paidWeeks, rank, w);
   const missions = day.missions.map((id) => w.missions.find((m) => m.id === id)).filter(Boolean);
 
-  let cta;
+  let destination = 'kitchen';
+  let action = 'Начать готовить';
+  let shift = `${SHIFT_SIZE} гостей за смену`;
   if (day.done) {
-    cta = h('div', { class: 'cta-block' },
-      h('p', { class: 'muted center' }, 'Смена на сегодня закрыта. Новые гости завтра'),
-      h('button', { class: 'btn btn-primary', onclick: () => app.go('shop') }, 'В магазин'),
-    );
+    destination = 'shop';
+    action = 'В магазин';
+    shift = 'Смена закрыта. Новые гости завтра';
   } else if (day.idx > 0) {
-    cta = h('button', { class: 'btn btn-primary', onclick: () => app.go(day.idx >= SHIFT_SIZE ? 'summary' : 'kitchen') },
-      day.idx >= SHIFT_SIZE ? 'Итог смены' : `Продолжить · гость ${day.idx + 1} из ${SHIFT_SIZE}`);
-  } else {
-    cta = h('button', { class: 'btn btn-primary', onclick: () => app.go('kitchen') }, 'Начать готовить');
+    if (day.idx >= SHIFT_SIZE) {
+      destination = 'summary';
+      action = 'Итог смены';
+      shift = 'Все гости обслужены';
+    } else {
+      action = 'Продолжить смену';
+      shift = `Гость ${day.idx + 1} из ${SHIFT_SIZE}`;
+    }
   }
 
-  root.append(
-    h('header', { class: 'hero' },
-      h('img', { class: 'hero-img', src: 'img/scenes/kitchen.jpg', alt: '' }),
-      h('div', { class: 'hero-row' },
-        h('div', {},
-          h('p', { class: 'caps' }, 'Кухня Grow Food'),
-          h('h1', { class: 'hero-title' }, 'Шеф дня'),
-        ),
-        h('button', { class: 'points-pill', onclick: () => app.go('shop'), 'aria-label': `Баланс ${pts(s.points)}, открыть магазин` },
-          h('span', { class: 'points-num' }, s.points), ' ', h('span', {}, pts(s.points).split(' ')[1])),
-      ),
+  renderMenu(app, root,
+    h('section', { class: 'home-intro' },
+      h('img', { class: 'home-art', src: 'img/menu/kitchen.webp', alt: '', width: 800, height: 589, fetchpriority: 'high' }),
+      h('h1', { class: 'menu-title', tabindex: '-1' }, 'Шеф дня'),
+      h('p', { class: 'home-shift' }, shift),
+      h('button', { type: 'button', class: 'menu-action home-play', onclick: () => app.go(destination) }, action, icon('forward')),
     ),
-
-    h('div', { class: 'stack pad' },
-      h('section', { class: 'card rank-card' },
-        h('div', { class: 'rank-head' },
-          h('h3', {}, bar.from === bar.goal ? bar.from.name : `${bar.from.name} → ${bar.goal.name}`),
-          h('span', { class: 'mult' }, `баллы ${fmtMult(rank.mult)}`),
-        ),
-        h('div', { class: 'rank-bar', role: 'progressbar', 'aria-valuenow': Math.round(bar.fill * 100), 'aria-valuemin': 0, 'aria-valuemax': 100 },
-          h('div', { class: 'rank-fill', style: { width: `${Math.round(bar.fill * 100)}%` } }),
-          ...bar.ticks.map((t) => h('span', { class: 'rank-tick', style: { left: `${t.at * 100}%` }, title: t.name })),
-        ),
-        bar.ticks.length ? h('div', { class: 'rank-ticks-labels' },
-          ...bar.ticks.map((t) => h('span', { style: { left: `${t.at * 100}%` } }, t.name))) : null,
-        h('p', { class: 'muted small' }, bar.note),
+    h('section', { class: 'rank-card', 'aria-label': 'Ранг' },
+      h('div', { class: 'rank-head' },
+        icon('chef'),
+        h('h2', {}, `${bar.from.name} → ${bar.goal.name}`),
+        h('span', { class: 'rank-mult', 'aria-label': `Множитель баллов ${rank.mult}` }, fmtMult(rank.mult)),
       ),
-
-      h('section', {},
-        h('div', { class: 'section-head' },
-          h('h3', {}, 'Миссии дня'),
-          h('span', { class: 'muted small' }, `до ${MISSION_POINTS * 3} баллов ${fmtMult(rank.mult)}`),
+      h('div', { class: 'rank-journey' },
+        h('div', { class: 'rank-bar', role: 'progressbar', 'aria-label': 'Прогресс до ранга Шеф', 'aria-valuenow': Math.round(bar.fill * 100), 'aria-valuemin': 0, 'aria-valuemax': 100 },
+          h('div', { class: 'rank-fill', style: { width: `${bar.fill * 100}%` } }),
         ),
-        h('ul', { class: 'missions' }, ...missions.map((m) => missionCard(app, m, day))),
+        h('ul', { class: 'rank-stops', 'aria-label': 'Ранги и множители' }, ...bar.ticks.map(({ rank: stop, at }) =>
+          h('li', {
+            class: `rank-stop${stop.id <= rank.id ? ' is-reached' : ''}`,
+            style: { left: `${at * 100}%` },
+            'aria-current': stop.id === rank.id ? 'step' : null,
+          },
+            h('span', { class: 'rank-dot', 'aria-hidden': 'true' }, stop.id <= rank.id ? icon('check') : null),
+            h('span', { class: 'rank-stop-label' }, stop.name, h('b', {}, fmtMult(stop.mult))),
+          ),
+        )),
       ),
-
-      cta,
-      h('button', { class: 'btn btn-ghost', onclick: () => openBook(app) }, 'Книга рецептов'),
+      h('p', { class: 'rank-note' }, bar.note, bar.unlock ? [h('br'), bar.unlock] : null),
+    ),
+    h('section', { class: 'home-missions' },
+      h('div', { class: 'home-missions-head' },
+        h('h2', { class: 'menu-subtitle' }, 'Миссии дня'),
+        h('span', {}, `До ${pts(Math.round(MISSION_POINTS * MISSIONS_PER_DAY * rank.mult))}`),
+      ),
+      h('ul', { class: 'missions' }, ...missions.map((m) => missionCard(m, day))),
     ),
   );
 }
@@ -209,7 +206,7 @@ function renderSummary(app, root) {
 
       h('section', {},
         h('h3', {}, 'Миссии дня'),
-        h('ul', { class: 'missions' }, ...missions.map((m) => missionCard(app, m, day))),
+        h('ul', { class: 'missions' }, ...missions.map((m) => missionCard(m, day))),
       ),
 
       h('p', { class: 'muted center small' }, 'На сегодня смена закрыта. Новые гости и миссии завтра'),
@@ -225,7 +222,9 @@ async function start() {
   app.root = document.getElementById('screen');
   S.load();
   try {
-    await app.loadWeek(S.get().week || 1);
+    const res = await fetch('data/week-1.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('Не удалось загрузить data/week-1.json');
+    app.week = await res.json();
   } catch (e) {
     app.root.append(h('div', { class: 'pad' },
       h('h2', {}, 'Не удалось загрузить неделю'),

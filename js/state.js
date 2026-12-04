@@ -12,7 +12,6 @@ function defaults() {
   return {
     points: 0,
     paidWeeks: 0,             // оплаченные недели, от них растёт ранг
-    week: 1,                  // какой week-N.json загружен
     lastOrderDate: todayISO(),// первая доставка: от неё считаем 30 дней жизни баллов
     cart: [],                 // блюда за баллы к следующему заказу
     payNext: 0,               // баллы, отложенные на оплату следующего заказа (1 балл = 1 ₽)
@@ -25,7 +24,11 @@ let memory = null;
 function read() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...defaults(), ...JSON.parse(raw) };
+    if (raw) {
+      const saved = JSON.parse(raw);
+      delete saved.week;
+      return { ...defaults(), ...saved };
+    }
   } catch (e) { /* нет доступа к localStorage */ }
   return null;
 }

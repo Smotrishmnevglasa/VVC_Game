@@ -11,7 +11,6 @@ export function initDemo(app) {
 
 function open(app) {
   const overlay = document.getElementById('overlay');
-  const s = S.get();
   const rank = S.currentRank();
   const close = () => overlay.replaceChildren();
 
@@ -21,18 +20,6 @@ function open(app) {
     toast(`Ранг: ${r.name}`);
     close();
     app.go('home');
-  };
-
-  const setWeek = async (n) => {
-    try {
-      await app.loadWeek(n);
-      app.resetDay();
-      toast(`Неделя ${n}`);
-      close();
-      app.go('home');
-    } catch (e) {
-      toast(e.message);
-    }
   };
 
   const opens = (r) => {
@@ -52,17 +39,12 @@ function open(app) {
         class: `demo-opt ${r.id === rank.id ? 'is-on' : ''}`, onclick: () => setRank(r),
       }, h('b', {}, `${r.name} ${fmtMult(r.mult)}`), h('span', {}, opens(r))))),
 
-      h('p', { class: 'caps' }, 'Неделя'),
-      h('div', { class: 'demo-row' }, ...[1, 2].map((n) => h('button', {
-        class: `demo-opt ${s.week === n ? 'is-on' : ''}`, onclick: () => setWeek(n),
-      }, h('b', {}, `week-${n}.json`)))),
-
       h('p', { class: 'caps' }, 'Действия'),
       h('div', { class: 'demo-row' },
         h('button', { class: 'demo-opt', onclick: () => { S.update((st) => { st.points += 100; }); toast(`Баланс: ${pts(S.get().points)}`); close(); app.refresh(); } }, h('b', {}, '+100 баллов')),
         h('button', { class: 'demo-opt', onclick: () => { app.resetDay(); toast('День сброшен'); close(); app.go('home'); } }, h('b', {}, 'Сбросить день')),
       ),
-      h('button', { class: 'link center-block', onclick: () => { S.resetAll(); app.loadWeek(1).then(() => { app.resetDay(); close(); app.go('home'); toast('Всё сброшено'); }); } }, 'Сбросить всё'),
+      h('button', { class: 'link center-block', onclick: () => { S.resetAll(); app.resetDay(); close(); app.go('home'); toast('Всё сброшено'); } }, 'Сбросить всё'),
     ),
   );
   overlay.replaceChildren(panel);

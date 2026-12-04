@@ -1,7 +1,7 @@
 // Экран 2. Кухня: гость с заказом, миссии дня, прилавок с доской, подача.
 import * as S from './state.js';
 import { STATIONS, SHIFT_SIZE, RANKS, FRY, STOVE } from './config.js';
-import { layoutCounter, fullOrder, emptyBoard, tapIngredient, removeLayer, isEmpty, score, reaction, doneness, addCooked } from './kitchen.js';
+import { layoutCounter, fullOrder, emptyBoard, portionCount, groupedLayers, tapIngredient, removeLayer, isEmpty, score, reaction, doneness, addCooked } from './kitchen.js';
 import { applyResult, missionDone } from './missions.js';
 import { openBook } from './book.js';
 import { h, icon, toast } from './ui.js';
@@ -29,9 +29,10 @@ export function renderKitchen(app, root) {
     face,
     bubble,
   );
-  const guestEl = h('section', { class: 'guest' },
+  const guestEl = h('section', { class: w.guestHall ? 'guest has-hall' : 'guest' },
+    w.guestHall ? h('img', { class: 'guest-hall', src: w.guestHall, alt: '' }) : null,
     guestPic,
-    h('button', { type: 'button', class: 'book-btn', onclick: () => openBook(app), 'aria-label': 'Книга рецептов', title: 'Книга рецептов' }, icon('book')),
+    h('button', { type: 'button', class: 'book-btn', onclick: (e) => openBook(app, e.currentTarget), 'aria-label': 'Книга рецептов', title: 'Книга рецептов' }, icon('book')),
   );
 
   // --- Миссии дня всегда на виду
@@ -60,26 +61,26 @@ export function renderKitchen(app, root) {
       return;
     }
     serveBtn.disabled = false;
-    const hint = h('p', { class: 'board-hint' }, 'тап по слою убирает его');
+    const hint = h('p', { class: 'board-hint' }, 'Нажми на слой, чтобы убрать');
     const base = board.base ? ing(board.base) : null;
 
     // Модель сборки: если у основы есть картинки низа и верха (булка), рисуем блюдо сбоку.
     if (base && base.layer && base.layerTop) {
       const model = h('div', { class: 'model' });
-      const part = (x, src, cls, isPop) => h('button', {
-        type: 'button', class: `part ${cls || ''} ${isPop ? 'pop' : ''}`,
-        onclick: () => { removeLayer(board, x.id); drawBoard(); }, 'aria-label': `Убрать: ${x.name}`,
+      const part = (x, src, cls, isPop, portion) => h('button', {
+        type: 'button', class: `part part-${x.kind} ${x.id === 'cheese' ? 'part-cheese' : ''} ${cls} ${isPop ? 'pop' : ''}`,
+        style: src && x.layerOverlap ? `--overlap: ${x.layerOverlap}%` : null,
+        onclick: () => { removeLayer(board, x.id, portion); drawBoard(); }, 'aria-label': `Убрать: ${x.name}`,
       }, ...(src ? [h('img', { src, alt: '' })] : [1, 2, 3].map(() => h('img', { src: x.img, alt: '' }))));
-      model.append(part(base, base.layer, 'part-base', pop === base.id));
-      board.layers.forEach((l) => {
-        const x = ing(l.id);
-        for (let i = 0; i < l.qty; i++) {
-          model.append(part(x, x.layer, `${x.layer ? '' : 'part-icons'} ${cookCls(l)}`, pop === x.id && i === l.qty - 1));
-        }
+      model.append(part(base, base.layer, '', pop === base.id));
+      board.layers.forEach((portion, index) => {
+        const x = ing(portion.id);
+        const added = pop === x.id && index === board.layers.length - 1;
+        model.append(part(x, x.layer, `${x.layer ? '' : 'part-icons'} ${cookCls(portion)}`, added, portion));
       });
-      model.append(part(base, base.layerTop, 'part-top', pop === base.id));
-      boardEl.append(model, hint);
-      fitModel(model, boardEl);
+      model.append(part(base, base.layerTop, `part-top${pop && pop !== base.id ? ' lift' : ''}`, pop === base.id));
+      boardEl.append(h('div', { class: 'model-area' }, model), hint);
+      fitModel(model);
       return;
     }
 
@@ -88,7 +89,7 @@ export function renderKitchen(app, root) {
       h('button', { type: 'button', onclick: () => { removeLayer(board, x.id); drawBoard(); }, 'aria-label': `Убрать: ${x.name}` },
         h('img', { src: x.img, alt: '' }), h('span', {}, x.name), qty > 1 ? h('b', { class: 'more' }, '×2') : null));
     if (board.base) stack.append(layer(base, 1, 'layer-base'));
-    board.layers.forEach((l) => stack.append(layer(ing(l.id), l.qty, cookCls(l))));
+    groupedLayers(board).forEach((l) => stack.append(layer(ing(l.id), l.qty, cookCls(l))));
     boardEl.append(stack, hint);
   }
 
@@ -114,7 +115,7 @@ export function renderKitchen(app, root) {
         if (locked) { toast(`${x.name} откроется на ранге ${rankName}${st ? ` вместе со станцией «${st.name}»` : ''}`); return; }
         if (x.cook === 'fry') { toPan(x); return; }
         const r = tapIngredient(board, x);
-        if (r === 'max') toast(x.kind === 'base' ? 'Основа уже на доске' : 'Уже побольше');
+        if (r === 'max') { toast(x.kind === 'base' ? 'Основа уже на доске' : 'Уже побольше'); return; }
         drawBoard(x.id);
       },
     },
@@ -133,7 +134,7 @@ export function renderKitchen(app, root) {
 
   function drawBins() {
     bins.forEach((el, id) => {
-      const qty = board.base === id ? 1 : (board.layers.find((l) => l.id === id)?.qty || 0);
+      const qty = board.base === id ? 1 : portionCount(board, id);
       const frying = pans.some((p) => p.item?.id === id);
       el.classList.toggle('is-on', qty > 0);
       el.classList.toggle('is-frying', frying);
@@ -143,18 +144,23 @@ export function renderKitchen(app, root) {
   }
 
   // --- Плита справа от прилавка: белок жарится на сковороде, потом его снимают на доску.
-  const sc = { ...STOVE, ...(w.stove || {}) };
-  if (!sc.img) sc.img = STOVE.img;
+  const stoveConfig = w.stove || {};
+  const customStoveArt = stoveConfig.img && stoveConfig.img !== STOVE.img;
+  const sc = { ...STOVE, ...stoveConfig };
+  sc.img ||= STOVE.img;
+  if (customStoveArt || stoveConfig.pans) sc.barTop = stoveConfig.barTop;
+  if (customStoveArt && stoveConfig.panImg === undefined) sc.panImg = 'img/scenes/pan.svg';
   const [rw, rh] = sc.ratio.split('/').map(Number);
   const stoveEl = h('section', { class: 'stove', 'aria-label': 'Плита' });
   stoveEl.style.backgroundImage = `url("${sc.img}")`;
   stoveEl.style.aspectRatio = sc.ratio;
   const pans = sc.pans.map(([x, y, d], i) => {
     const hPct = d * rw / rh; // высота сковороды в % высоты плиты
-    const food = h('div', { class: 'pan-food' });
+    const food = h('span', { class: `pan-food${sc.panImg ? ' pan-food-offset' : ''}`, 'aria-hidden': 'true' });
+    const emptyLabel = `Сковорода ${i + 1}: пусто`;
     const el = h('button', {
       type: 'button', class: 'pan', style: { left: `${x - d / 2}%`, top: `${y - hPct / 2}%`, width: `${d}%` },
-      onclick: () => takeOff(pans[i]), 'aria-label': `Сковорода ${i + 1}: пусто`,
+      onclick: () => takeOff(pans[i]), 'aria-label': emptyLabel,
     },
       h('span', { class: 'pan-glow' }),
       sc.panImg ? h('img', { class: 'pan-img', src: sc.panImg, alt: '' }) : null,
@@ -163,36 +169,48 @@ export function renderKitchen(app, root) {
     );
     const fill = h('i', { class: 'fry-fill' });
     const label = h('span', { class: 'fry-label' });
-    const bar = h('div', { class: 'fry', style: { left: `${x - d * 0.42}%`, top: `${y + hPct / 2 + 1.5}%`, width: `${d * 0.84}%` } },
+    const barTop = sc.barTop ?? y + hPct / 2 + 1.5;
+    const bar = h('div', { class: 'fry', style: { left: `${x - d * 0.42}%`, top: `${barTop}%`, width: `${d * 0.84}%` } },
       h('div', { class: 'fry-track' },
         h('i', { class: 'fry-zone', style: { left: `${FRY.okFrom * 100}%`, width: `${(FRY.okTo - FRY.okFrom) * 100}%` } }),
         fill),
       label);
     stoveEl.append(el, bar);
-    return { el, food, bar, fill, label, item: null, state: '' };
+    return { el, food, bar, fill, label, emptyLabel, item: null, state: '' };
   });
-  stoveEl.append(h('p', { class: 'stove-hint' }, 'Мясо, птицу и рыбу жарим. Сними со сковороды в зелёной зоне'));
+  stoveEl.append(h('p', { class: 'stove-hint' }, 'Сними еду, когда бегунок в зелёной зоне'));
 
   function drawPan(p) {
     p.el.classList.toggle('is-on', !!p.item);
     p.bar.classList.toggle('is-on', !!p.item);
     if (!p.item) {
       p.food.replaceChildren();
+      p.food.style.removeProperty('--sear');
+      p.food.style.removeProperty('--food-filter');
       p.el.className = 'pan';
-      p.el.setAttribute('aria-label', 'Сковорода: пусто');
+      p.el.setAttribute('aria-label', p.emptyLabel);
       p.state = '';
       return;
     }
     const x = ing(p.item.id);
-    p.food.replaceChildren(...Array.from({ length: p.item.qty }, (_, k) => h('img', { class: `food food-${p.item.qty}-${k + 1}`, src: x.img, alt: '' })));
+    const [raw, seared] = x.fryArt || [x.img];
+    p.food.replaceChildren(...Array.from({ length: p.item.qty }, (_, k) =>
+      h('span', { class: `food food-${p.item.qty}-${k + 1}` },
+        h('img', { src: raw, alt: '' }),
+        seared ? h('img', { class: 'food-seared', src: seared, alt: '' }) : null)));
     p.el.setAttribute('aria-label', `Снять со сковороды: ${x.name}`);
   }
 
   function drawFry(p, now) {
     const prog = Math.min(1, (now - p.item.start) / FRY.ms);
     const st = doneness(prog);
-    p.fill.style.width = `${prog * 100}%`;
-    p.food.style.filter = fryFilter(prog);
+    p.fill.style.left = `${prog * 100}%`;
+    const hasFryArt = !!p.item.fryArt;
+    if (hasFryArt && (st === 'raw' || st !== p.state)) {
+      p.food.style.setProperty('--sear', Math.min(1, prog / FRY.okFrom));
+    }
+    const filter = hasFryArt && st === 'raw' ? 'none' : fryFilter(prog);
+    p.food.style.setProperty('--food-filter', filter);
     if (st !== p.state) {
       p.state = st;
       p.el.className = `pan is-on st-${st}`;
@@ -203,7 +221,7 @@ export function renderKitchen(app, root) {
 
   let fryHints = 0;
   function toPan(x) {
-    const onBoard = board.layers.find((l) => l.id === x.id)?.qty || 0;
+    const onBoard = portionCount(board, x.id);
     const same = pans.find((p) => p.item?.id === x.id);
     if (same) {
       if (onBoard + same.item.qty >= 2) { toast('Уже побольше'); return; }
@@ -215,7 +233,7 @@ export function renderKitchen(app, root) {
     if (onBoard >= 2) { toast('Уже побольше'); return; }
     const free = pans.find((p) => !p.item);
     if (!free) { toast('Обе сковороды заняты'); return; }
-    free.item = { id: x.id, qty: 1, start: performance.now() };
+    free.item = { id: x.id, qty: 1, start: performance.now(), fryArt: x.fryArt };
     drawPan(free); drawBins(); loop();
     if (panel === 0 && fryHints < 2) { fryHints += 1; toast(`${x.name} жарится на плите справа →`); }
   }
@@ -227,7 +245,6 @@ export function renderKitchen(app, root) {
     const cook = doneness(Math.min(1, (performance.now() - p.item.start) / FRY.ms));
     addCooked(board, p.item.id, p.item.qty, cook);
     p.item = null;
-    p.food.style.filter = '';
     drawPan(p);
     drawBoard(x.id);
     updateStoveBtn();
@@ -273,7 +290,7 @@ export function renderKitchen(app, root) {
     if (key === btnKey) return;
     btnKey = key;
     stoveBtn.className = `btn stove-btn ${st ? `st-${st}` : ''}`;
-    stoveIcon.replaceChildren(icon(panel ? 'board' : 'pan'));
+    stoveIcon.replaceChildren(icon(panel ? 'board' : 'cooktop'));
     stoveLabel.textContent = panel ? 'Прилавок' : 'Плита';
     stoveBtn.setAttribute('aria-label', panel ? 'К прилавку' : `К плите${st ? `: ${{ raw: 'жарится', ok: 'готово', burnt: 'горит' }[st]}` : ''}`);
   }
@@ -290,7 +307,7 @@ export function renderKitchen(app, root) {
       text: guest.text,
       dish: order.dish,
       baseOk: board.base === order.base,
-      items: board.layers.map((l) => l.id),
+      items: groupedLayers(board).map((l) => l.id),
       accuracy: res.accuracy,
       tone: res.tone,
     };
@@ -399,13 +416,14 @@ function fryFilter(p) {
   return `brightness(${(1 - 0.6 * q).toFixed(3)}) saturate(${(1 - 0.6 * q).toFixed(3)})`;
 }
 
-// Модель блюда не должна вылезать за доску: если высокая, сужаем её.
-function fitModel(model, board) {
-  requestAnimationFrame(() => {
-    model.style.width = '';
-    const room = board.clientHeight - 22;
-    if (model.offsetHeight > room) model.style.width = `${Math.floor(model.offsetWidth * room / model.offsetHeight)}px`;
-  });
+// Пропорции стопки меняются с каждым слоем, в том числе после загрузки картинок.
+function fitModel(model) {
+  const measure = () => {
+    model.style.removeProperty('--model-ratio');
+    if (model.offsetWidth) model.style.setProperty('--model-ratio', model.offsetHeight / model.offsetWidth);
+  };
+  model.addEventListener('load', measure, true);
+  requestAnimationFrame(measure);
 }
 
 // Горка из нескольких одинаковых картинок, чтобы лоток выглядел полным.
