@@ -1,0 +1,18 @@
+.DS_Store
+
+# Внутренние материалы проекта
+AGENTS.md
+CLAUDE*.md
+PLANS*.md
+Контекст.md
+ТЗ*/
+backup/
+.claude/
+.codex/
+*.pptx
+
+# Локальные настройки и ключи
+.env
+.env.*
+*.pem
+*.key

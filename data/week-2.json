@@ -1,0 +1,507 @@
+{
+  "id": "week-2",
+  "title": "Неделя 2",
+  "weekDish": {
+    "name": "Ролл с курицей",
+    "img": "img/dishes/roll.svg"
+  },
+  "next": {
+    "name": "Боул с индейкой",
+    "img": "img/scenes/bowl.jpg"
+  },
+  "counter": {
+    "img": null,
+    "ratio": "4 / 5",
+    "labels": true
+  },
+  "dishes": {
+    "roll": {
+      "name": "Ролл",
+      "base": "lavash"
+    },
+    "salad": {
+      "name": "Салат",
+      "base": "plate"
+    },
+    "burger": {
+      "name": "Бургер",
+      "base": "bun"
+    },
+    "noodles": {
+      "name": "Лапша",
+      "base": "plate"
+    },
+    "dessert": {
+      "name": "Десерт",
+      "base": "plate"
+    }
+  },
+  "ingredients": [
+    {
+      "id": "lavash",
+      "name": "Лаваш",
+      "kind": "base",
+      "img": "img/ingredients/lavash.svg",
+      "slot": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "chicken",
+      "name": "Курица",
+      "kind": "protein",
+      "img": "img/ingredients/chicken.svg",
+      "slot": [
+        1,
+        2
+      ],
+      "cook": "fry",
+      "layer": "img/build/chicken.svg"
+    },
+    {
+      "id": "salmon",
+      "name": "Лосось",
+      "kind": "protein",
+      "img": "img/ingredients/salmon.svg",
+      "slot": [
+        1,
+        3
+      ],
+      "cook": "fry",
+      "layer": "img/build/salmon.svg"
+    },
+    {
+      "id": "beef",
+      "name": "Говядина",
+      "kind": "protein",
+      "img": "img/ingredients/beef.svg",
+      "slot": [
+        1,
+        4
+      ],
+      "cook": "fry",
+      "layer": "img/build/beef.svg"
+    },
+    {
+      "id": "bacon",
+      "name": "Бекон",
+      "kind": "protein",
+      "img": "img/ingredients/bacon.svg",
+      "slot": [
+        1,
+        5
+      ],
+      "minRank": 2,
+      "station": "grill",
+      "cook": "fry",
+      "layer": "img/build/bacon.svg"
+    },
+    {
+      "id": "bun",
+      "name": "Булка",
+      "kind": "base",
+      "img": "img/ingredients/bun.svg",
+      "slot": [
+        2,
+        1
+      ],
+      "layer": "img/build/bun-bottom.svg",
+      "layerTop": "img/build/bun-top.svg"
+    },
+    {
+      "id": "plate",
+      "name": "Тарелка",
+      "kind": "base",
+      "img": "img/ingredients/plate.svg",
+      "slot": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "noodles",
+      "name": "Лапша",
+      "kind": "grain",
+      "img": "img/ingredients/noodles.svg",
+      "slot": [
+        4,
+        1
+      ],
+      "minRank": 3,
+      "station": "wok"
+    },
+    {
+      "id": "sauce_tomato",
+      "name": "Кетчуп",
+      "kind": "sauce",
+      "img": "img/ingredients/sauce_tomato.svg",
+      "slot": [
+        2,
+        5
+      ],
+      "layer": "img/build/sauce_tomato.svg"
+    },
+    {
+      "id": "sauce_white",
+      "name": "Белый соус",
+      "kind": "sauce",
+      "img": "img/ingredients/sauce_white.svg",
+      "slot": [
+        3,
+        5
+      ],
+      "layer": "img/build/sauce_white.svg"
+    },
+    {
+      "id": "yogurt",
+      "name": "Йогурт",
+      "kind": "dessert",
+      "img": "img/ingredients/yogurt.svg",
+      "slot": [
+        4,
+        5
+      ],
+      "minRank": 4,
+      "station": "dessert"
+    },
+    {
+      "id": "rice",
+      "name": "Рис",
+      "kind": "grain",
+      "img": "img/ingredients/rice.svg",
+      "slot": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": "cheese",
+      "name": "Сыр",
+      "kind": "side",
+      "img": "img/ingredients/cheese.svg",
+      "slot": [
+        5,
+        2
+      ],
+      "layer": "img/build/cheese.svg"
+    },
+    {
+      "id": "cucumber",
+      "name": "Огурец",
+      "kind": "side",
+      "img": "img/ingredients/cucumber.svg",
+      "slot": [
+        5,
+        3
+      ],
+      "layer": "img/build/cucumber.svg"
+    },
+    {
+      "id": "lettuce",
+      "name": "Салат",
+      "kind": "side",
+      "img": "img/ingredients/lettuce.svg",
+      "slot": [
+        5,
+        4
+      ],
+      "layer": "img/build/lettuce.svg"
+    },
+    {
+      "id": "berries",
+      "name": "Ягоды",
+      "kind": "dessert",
+      "img": "img/ingredients/berries.svg",
+      "slot": [
+        5,
+        5
+      ],
+      "minRank": 4,
+      "station": "dessert"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "roll-chicken",
+      "dish": "roll",
+      "name": "Ролл с курицей",
+      "items": [
+        "chicken",
+        "lettuce",
+        "sauce_white"
+      ]
+    },
+    {
+      "id": "roll-salmon",
+      "dish": "roll",
+      "name": "Ролл с лососем",
+      "items": [
+        "salmon",
+        "rice",
+        "cucumber"
+      ]
+    },
+    {
+      "id": "salad-salmon",
+      "dish": "salad",
+      "name": "Салат с лососем",
+      "items": [
+        "salmon",
+        "lettuce",
+        "cucumber"
+      ]
+    },
+    {
+      "id": "burger-beef",
+      "dish": "burger",
+      "name": "Бургер с говядиной",
+      "items": [
+        "beef",
+        "cheese",
+        "sauce_tomato"
+      ]
+    },
+    {
+      "id": "noodles-chicken",
+      "dish": "noodles",
+      "name": "Лапша с курицей",
+      "items": [
+        "noodles",
+        "chicken",
+        "cucumber"
+      ]
+    },
+    {
+      "id": "dessert-berries",
+      "dish": "dessert",
+      "name": "Йогурт с ягодами",
+      "items": [
+        "yogurt",
+        "berries"
+      ]
+    }
+  ],
+  "guests": [
+    {
+      "id": "r01",
+      "minRank": 1,
+      "recipe": "roll-chicken",
+      "text": "Ролл с курицей, только без соуса",
+      "no": [
+        "sauce_white"
+      ],
+      "more": []
+    },
+    {
+      "id": "r02",
+      "minRank": 1,
+      "recipe": "salad-salmon",
+      "text": "Салат с лососем! Огурчиков побольше",
+      "no": [],
+      "more": [
+        "cucumber"
+      ]
+    },
+    {
+      "id": "r03",
+      "minRank": 1,
+      "recipe": "roll-salmon",
+      "text": "Ролл с лососем. Без огурца, пожалуйста",
+      "no": [
+        "cucumber"
+      ],
+      "more": []
+    },
+    {
+      "id": "r04",
+      "minRank": 1,
+      "recipe": "burger-beef",
+      "text": "Бургер с говядиной, и сыра не жалейте!",
+      "no": [],
+      "more": [
+        "cheese"
+      ]
+    },
+    {
+      "id": "r05",
+      "minRank": 1,
+      "recipe": "salad-salmon",
+      "text": "Салат с лососем, а рыбы побольше!",
+      "no": [],
+      "more": [
+        "salmon"
+      ]
+    },
+    {
+      "id": "r06",
+      "minRank": 1,
+      "recipe": "roll-chicken",
+      "text": "Ролл с курицей. Салата побольше!",
+      "no": [],
+      "more": [
+        "lettuce"
+      ]
+    },
+    {
+      "id": "r07",
+      "minRank": 2,
+      "recipe": "roll-chicken",
+      "text": "Ролл с курицей и беконом, без соуса",
+      "no": [
+        "sauce_white"
+      ],
+      "more": [],
+      "add": [
+        "bacon"
+      ]
+    },
+    {
+      "id": "r08",
+      "minRank": 2,
+      "recipe": "burger-beef",
+      "text": "Бургер с говядиной, добавьте бекон! И кетчупа побольше",
+      "no": [],
+      "more": [
+        "sauce_tomato"
+      ],
+      "add": [
+        "bacon"
+      ]
+    },
+    {
+      "id": "r09",
+      "minRank": 2,
+      "recipe": "salad-salmon",
+      "text": "Салат с лососем, без огурца, лосося побольше",
+      "no": [
+        "cucumber"
+      ],
+      "more": [
+        "salmon"
+      ]
+    },
+    {
+      "id": "r10",
+      "minRank": 3,
+      "recipe": "noodles-chicken",
+      "text": "Лапша с курицей! Без огурца, добавьте сыр",
+      "no": [
+        "cucumber"
+      ],
+      "more": [],
+      "add": [
+        "cheese"
+      ]
+    },
+    {
+      "id": "r11",
+      "minRank": 3,
+      "recipe": "noodles-chicken",
+      "text": "Лапша с курицей: бекон добавьте, лапши побольше, огурцы не надо",
+      "no": [
+        "cucumber"
+      ],
+      "more": [
+        "noodles"
+      ],
+      "add": [
+        "bacon"
+      ]
+    },
+    {
+      "id": "r12",
+      "minRank": 4,
+      "recipe": "dessert-berries",
+      "text": "Йогурт с ягодами, ягод побольше!",
+      "no": [],
+      "more": [
+        "berries"
+      ]
+    },
+    {
+      "id": "r13",
+      "minRank": 4,
+      "recipe": "burger-beef",
+      "text": "Бургер с говядиной: с беконом, двойной сыр, без кетчупа",
+      "no": [
+        "sauce_tomato"
+      ],
+      "more": [
+        "cheese"
+      ],
+      "add": [
+        "bacon"
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "m-rolls",
+      "type": "dish",
+      "dish": "roll",
+      "target": 2,
+      "text": "Собери 2 ролла"
+    },
+    {
+      "id": "m-salmon",
+      "type": "ingredient",
+      "ingredient": "salmon",
+      "target": 2,
+      "text": "2 блюда с лососем"
+    },
+    {
+      "id": "m-cucumber",
+      "type": "ingredient",
+      "ingredient": "cucumber",
+      "target": 2,
+      "text": "2 блюда с огурцом"
+    },
+    {
+      "id": "m-perfect",
+      "type": "perfect",
+      "target": 1,
+      "text": "Заказ на 100%"
+    },
+    {
+      "id": "m-exact",
+      "type": "exact",
+      "target": 3,
+      "text": "3 заказа на «Точно!»"
+    },
+    {
+      "id": "m-bacon",
+      "type": "ingredient",
+      "ingredient": "bacon",
+      "minRank": 2,
+      "target": 1,
+      "text": "Блюдо с беконом"
+    },
+    {
+      "id": "m-noodles",
+      "type": "ingredient",
+      "ingredient": "noodles",
+      "minRank": 3,
+      "target": 1,
+      "text": "Блюдо с лапшой"
+    }
+  ],
+  "shop": [
+    {
+      "id": "s-week",
+      "kind": "week",
+      "label": "Блюдо недели",
+      "name": "Ролл с курицей",
+      "price": 250,
+      "img": "img/dishes/roll.svg"
+    },
+    {
+      "id": "s-surplus",
+      "kind": "surplus",
+      "label": "Из излишков",
+      "name": "Салат с лососем",
+      "price": 120,
+      "img": "img/dishes/salad.svg"
+    }
+  ]
+}

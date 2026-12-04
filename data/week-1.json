@@ -1,0 +1,481 @@
+{
+  "id": "week-1",
+  "title": "Неделя 1",
+  "weekDish": {
+    "name": "Боул с индейкой",
+    "img": "img/scenes/bowl.jpg"
+  },
+  "next": {
+    "name": "Ролл с курицей",
+    "img": "img/dishes/roll.svg"
+  },
+  "counter": {
+    "img": "img/scenes/counter-week-1.jpg",
+    "ratio": "4 / 5",
+    "labels": true
+  },
+  "people": [
+    {
+      "img": "img/scenes/guest.jpg"
+    },
+    {
+      "img": "img/scenes/guest-2.jpg"
+    },
+    {
+      "img": "img/scenes/guest-3.jpg",
+      "fem": true
+    }
+  ],
+  "dishes": {
+    "burger": {
+      "name": "Бургер",
+      "base": "bun"
+    },
+    "bowl": {
+      "name": "Боул",
+      "base": "bowl"
+    },
+    "dessert": {
+      "name": "Десерт",
+      "base": "bowl"
+    }
+  },
+  "ingredients": [
+    {
+      "id": "bun",
+      "name": "Булка",
+      "kind": "base",
+      "img": "img/ingredients/bun.svg",
+      "slot": [
+        1,
+        1
+      ],
+      "layer": "img/build/bun-bottom.svg",
+      "layerTop": "img/build/bun-top.svg"
+    },
+    {
+      "id": "beef",
+      "name": "Говядина",
+      "kind": "protein",
+      "img": "img/ingredients/beef.svg",
+      "slot": [
+        1,
+        2
+      ],
+      "cook": "fry",
+      "layer": "img/build/beef.svg"
+    },
+    {
+      "id": "chicken",
+      "name": "Курица",
+      "kind": "protein",
+      "img": "img/ingredients/chicken.svg",
+      "slot": [
+        1,
+        3
+      ],
+      "cook": "fry",
+      "layer": "img/build/chicken.svg"
+    },
+    {
+      "id": "turkey",
+      "name": "Индейка",
+      "kind": "protein",
+      "img": "img/ingredients/turkey.svg",
+      "slot": [
+        1,
+        4
+      ],
+      "cook": "fry",
+      "layer": "img/build/turkey.svg"
+    },
+    {
+      "id": "bacon",
+      "name": "Бекон",
+      "kind": "protein",
+      "img": "img/ingredients/bacon.svg",
+      "slot": [
+        1,
+        5
+      ],
+      "minRank": 2,
+      "station": "grill",
+      "cook": "fry",
+      "layer": "img/build/bacon.svg"
+    },
+    {
+      "id": "bowl",
+      "name": "Миска",
+      "kind": "base",
+      "img": "img/ingredients/bowl.svg",
+      "slot": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "rice",
+      "name": "Рис",
+      "kind": "grain",
+      "img": "img/ingredients/rice.svg",
+      "slot": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "noodles",
+      "name": "Лапша",
+      "kind": "grain",
+      "img": "img/ingredients/noodles.svg",
+      "slot": [
+        4,
+        1
+      ],
+      "minRank": 3,
+      "station": "wok"
+    },
+    {
+      "id": "sauce_tomato",
+      "name": "Кетчуп",
+      "kind": "sauce",
+      "img": "img/ingredients/sauce_tomato.svg",
+      "slot": [
+        2,
+        5
+      ],
+      "layer": "img/build/sauce_tomato.svg"
+    },
+    {
+      "id": "sauce_white",
+      "name": "Белый соус",
+      "kind": "sauce",
+      "img": "img/ingredients/sauce_white.svg",
+      "slot": [
+        3,
+        5
+      ],
+      "layer": "img/build/sauce_white.svg"
+    },
+    {
+      "id": "yogurt",
+      "name": "Йогурт",
+      "kind": "dessert",
+      "img": "img/ingredients/yogurt.svg",
+      "slot": [
+        4,
+        5
+      ],
+      "minRank": 4,
+      "station": "dessert"
+    },
+    {
+      "id": "cheese",
+      "name": "Сыр",
+      "kind": "side",
+      "img": "img/ingredients/cheese.svg",
+      "slot": [
+        5,
+        1
+      ],
+      "layer": "img/build/cheese.svg"
+    },
+    {
+      "id": "cucumber",
+      "name": "Огурец",
+      "kind": "side",
+      "img": "img/ingredients/cucumber.svg",
+      "slot": [
+        5,
+        2
+      ],
+      "layer": "img/build/cucumber.svg"
+    },
+    {
+      "id": "lettuce",
+      "name": "Салат",
+      "kind": "side",
+      "img": "img/ingredients/lettuce.svg",
+      "slot": [
+        5,
+        3
+      ],
+      "layer": "img/build/lettuce.svg"
+    },
+    {
+      "id": "tomato",
+      "name": "Томат",
+      "kind": "side",
+      "img": "img/ingredients/tomato.svg",
+      "slot": [
+        5,
+        4
+      ],
+      "layer": "img/build/tomato.svg"
+    },
+    {
+      "id": "berries",
+      "name": "Ягоды",
+      "kind": "dessert",
+      "img": "img/ingredients/berries.svg",
+      "slot": [
+        5,
+        5
+      ],
+      "minRank": 4,
+      "station": "dessert"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "burger-beef",
+      "dish": "burger",
+      "name": "Бургер с говядиной",
+      "items": [
+        "beef",
+        "cheese",
+        "sauce_tomato"
+      ]
+    },
+    {
+      "id": "burger-chicken",
+      "dish": "burger",
+      "name": "Бургер с курицей",
+      "items": [
+        "chicken",
+        "lettuce",
+        "sauce_white"
+      ]
+    },
+    {
+      "id": "burger-turkey",
+      "dish": "burger",
+      "name": "Бургер с индейкой",
+      "items": [
+        "turkey",
+        "tomato",
+        "sauce_white"
+      ]
+    }
+  ],
+  "guests": [
+    {
+      "id": "g01",
+      "minRank": 1,
+      "recipe": "burger-beef",
+      "text": "Бургер с говядиной, только без сыра",
+      "no": [
+        "cheese"
+      ],
+      "more": []
+    },
+    {
+      "id": "g02",
+      "minRank": 1,
+      "recipe": "burger-chicken",
+      "text": "Бургер с курицей. Соус не надо",
+      "no": [
+        "sauce_white"
+      ],
+      "more": []
+    },
+    {
+      "id": "g03",
+      "minRank": 1,
+      "recipe": "burger-beef",
+      "text": "Бургер с говядиной, и сыра не жалейте!",
+      "no": [],
+      "more": [
+        "cheese"
+      ]
+    },
+    {
+      "id": "g04",
+      "minRank": 1,
+      "recipe": "burger-turkey",
+      "text": "Бургер с индейкой, томатов побольше",
+      "no": [],
+      "more": [
+        "tomato"
+      ]
+    },
+    {
+      "id": "g05",
+      "minRank": 1,
+      "recipe": "burger-chicken",
+      "text": "Бургер с курицей, салата побольше",
+      "no": [],
+      "more": [
+        "lettuce"
+      ]
+    },
+    {
+      "id": "g06",
+      "minRank": 1,
+      "recipe": "burger-turkey",
+      "text": "Бургер с индейкой, но без соуса",
+      "no": [
+        "sauce_white"
+      ],
+      "more": []
+    },
+    {
+      "id": "g07",
+      "minRank": 2,
+      "recipe": "burger-chicken",
+      "text": "Бургер с курицей, без соуса, побольше салата",
+      "no": [
+        "sauce_white"
+      ],
+      "more": [
+        "lettuce"
+      ]
+    },
+    {
+      "id": "g08",
+      "minRank": 2,
+      "recipe": "burger-beef",
+      "text": "Бургер с говядиной, добавьте бекон! И кетчупа побольше",
+      "no": [],
+      "more": [
+        "sauce_tomato"
+      ],
+      "add": [
+        "bacon"
+      ]
+    },
+    {
+      "id": "g09",
+      "minRank": 2,
+      "recipe": "burger-turkey",
+      "text": "Бургер с индейкой и беконом, только без томата",
+      "no": [
+        "tomato"
+      ],
+      "more": [],
+      "add": [
+        "bacon"
+      ]
+    },
+    {
+      "id": "g10",
+      "minRank": 3,
+      "recipe": "burger-beef",
+      "text": "Двойную говядину! Без кетчупа, добавьте огурец",
+      "no": [
+        "sauce_tomato"
+      ],
+      "more": [
+        "beef"
+      ],
+      "add": [
+        "cucumber"
+      ]
+    },
+    {
+      "id": "g11",
+      "minRank": 3,
+      "recipe": "burger-chicken",
+      "text": "Бургер с курицей: добавьте сыр, курицы побольше, соус не надо",
+      "no": [
+        "sauce_white"
+      ],
+      "more": [
+        "chicken"
+      ],
+      "add": [
+        "cheese"
+      ]
+    },
+    {
+      "id": "g12",
+      "minRank": 4,
+      "recipe": "burger-turkey",
+      "text": "Бургер с индейкой: бекон и сыр добавьте, а томат не надо",
+      "no": [
+        "tomato"
+      ],
+      "more": [],
+      "add": [
+        "bacon",
+        "cheese"
+      ]
+    },
+    {
+      "id": "g13",
+      "minRank": 4,
+      "recipe": "burger-beef",
+      "text": "Бургер с говядиной: с беконом, двойной сыр, без кетчупа",
+      "no": [
+        "sauce_tomato"
+      ],
+      "more": [
+        "cheese"
+      ],
+      "add": [
+        "bacon"
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "m-burgers",
+      "type": "dish",
+      "dish": "burger",
+      "target": 3,
+      "text": "Собери 3 бургера"
+    },
+    {
+      "id": "m-beef",
+      "type": "ingredient",
+      "ingredient": "beef",
+      "target": 2,
+      "text": "2 бургера с говядиной"
+    },
+    {
+      "id": "m-turkey",
+      "type": "ingredient",
+      "ingredient": "turkey",
+      "target": 2,
+      "text": "2 бургера с индейкой"
+    },
+    {
+      "id": "m-perfect",
+      "type": "perfect",
+      "target": 2,
+      "text": "2 заказа на 100%"
+    },
+    {
+      "id": "m-exact",
+      "type": "exact",
+      "target": 3,
+      "text": "3 заказа на «Точно!»"
+    },
+    {
+      "id": "m-bacon",
+      "type": "ingredient",
+      "ingredient": "bacon",
+      "minRank": 2,
+      "target": 1,
+      "text": "Бургер с беконом"
+    }
+  ],
+  "shop": [
+    {
+      "id": "s-week",
+      "kind": "week",
+      "label": "Блюдо недели",
+      "name": "Боул с индейкой",
+      "price": 250,
+      "img": "img/scenes/bowl.jpg"
+    },
+    {
+      "id": "s-surplus",
+      "kind": "surplus",
+      "label": "Из излишков",
+      "name": "Бургер с говядиной",
+      "price": 120,
+      "img": "img/scenes/burger.jpg"
+    }
+  ]
+}
