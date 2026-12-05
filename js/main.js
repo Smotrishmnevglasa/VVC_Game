@@ -1,13 +1,13 @@
 // Переключение экранов: вход, кухня, итог смены, магазин.
 import * as S from './state.js';
-import { RANKS, STATIONS, RANK_BAR_HEAD_START, SHIFT_SIZE, MISSION_POINTS, MISSIONS_PER_DAY } from './config.js';
+import { RANKS, RANK_BAR_HEAD_START, SHIFT_SIZE, MISSION_POINTS, MISSIONS_PER_DAY, TUTORIAL_POINTS } from './config.js';
 import { newDay, missionDone, settle } from './missions.js';
 import { renderKitchen } from './kitchen-screen.js';
 import { renderShop } from './shop.js';
 import { initDemo } from './demo.js';
 import { renderBook } from './book.js';
 import { renderMenu } from './menu.js';
-import { h, icon, fmtMult, pts, toast } from './ui.js';
+import { h, icon, fmtMult, plural, pts, toast } from './ui.js';
 
 const app = {
   week: null,
@@ -51,6 +51,7 @@ const app = {
   },
 
   go(name) {
+    if (name === 'tutorial' && S.get().tutorialDone) name = 'home';
     this.screen = name;
     const root = this.root;
     root.replaceChildren();
@@ -59,6 +60,8 @@ const app = {
     document.getElementById('overlay').replaceChildren();
     if (name === 'home') renderHome(this, root);
     else if (name === 'kitchen') renderKitchen(this, root);
+    else if (name === 'tutorial') renderKitchen(this, root, { tutorial: true });
+    else if (name === 'tutorial-result') renderTutorialResult(this, root);
     else if (name === 'summary') renderSummary(this, root);
     else if (name === 'book') renderBook(this, root);
     else if (name === 'shop') renderShop(this, root);
@@ -69,26 +72,17 @@ const app = {
 
 // ---------- Экран 1. Вход ----------
 
-// Что откроет ранг: станция и её ингредиенты из данных недели, например «гриль: бекон».
-function opensText(r, week) {
-  const st = STATIONS.find((x) => x.minRank === r.id);
-  const items = week.ingredients.filter((x) => x.minRank === r.id).map((x) => x.name.toLowerCase());
-  if (!st) return r.opens;
-  return items.length ? `${st.name.toLowerCase()}: ${items.join(', ')}` : st.name.toLowerCase();
-}
-
-function rankBar(paidWeeks, rank, week) {
+function rankBar(paidWeeks, rank) {
   const from = RANKS[0];
   const goal = RANKS.at(-1);
   const next = RANKS.find((r) => r.id > rank.id);
   const pos = (weeks) => RANK_BAR_HEAD_START + (1 - RANK_BAR_HEAD_START) * Math.min(weeks / goal.weeks, 1);
   const bar = { from, goal, fill: pos(paidWeeks), ticks: RANKS.slice(1).map((r) => ({ rank: r, at: pos(r.weeks) })) };
-  if (!next) return { ...bar, note: 'Открыты все ингредиенты' };
+  if (!next) return bar;
   const left = next.weeks - paidWeeks;
   return {
     ...bar,
-    note: `${next.name} откроется через ${left === 1 ? 'неделю' : `${left} ${left < 5 ? 'недели' : 'недель'}`} заказов`,
-    unlock: `Откроется ${opensText(next, week)}`,
+    note: `До ранга «${next.name}» · ${left} ${plural(left, 'неделя', 'недели', 'недель')} заказов`,
   };
 }
 
@@ -108,13 +102,17 @@ function renderHome(app, root) {
   const day = app.ensureDay();
   const rank = app.rank();
   const w = app.week;
-  const bar = rankBar(s.paidWeeks, rank, w);
+  const bar = rankBar(s.paidWeeks, rank);
   const missions = day.missions.map((id) => w.missions.find((m) => m.id === id)).filter(Boolean);
 
   let destination = 'kitchen';
   let action = 'Начать готовить';
   let shift = `${SHIFT_SIZE} гостей за смену`;
-  if (day.done) {
+  if (w.tutorial && !s.tutorialDone) {
+    destination = 'tutorial';
+    action = 'Пройти обучение';
+    shift = `Пройди обучение и получи +${pts(TUTORIAL_POINTS)}`;
+  } else if (day.done) {
     destination = 'shop';
     action = 'В магазин';
     shift = 'Смена закрыта. Новые гости завтра';
@@ -157,7 +155,7 @@ function renderHome(app, root) {
           ),
         )),
       ),
-      h('p', { class: 'rank-note' }, bar.note, bar.unlock ? [h('br'), bar.unlock] : null),
+      bar.note ? h('p', { class: 'rank-note' }, bar.note) : null,
     ),
     h('section', { class: 'home-missions' },
       h('div', { class: 'home-missions-head' },
@@ -170,6 +168,25 @@ function renderHome(app, root) {
 }
 
 // ---------- Итог смены ----------
+
+function renderTutorialResult(app, root) {
+  const day = app.ensureDay();
+  const destination = day.done ? 'shop' : day.idx >= SHIFT_SIZE ? 'summary' : 'kitchen';
+  const action = { kitchen: day.idx ? 'Продолжить смену' : 'Начать смену', summary: 'Итог смены', shop: 'В магазин' };
+  root.append(
+    h('header', { class: 'topbar' },
+      h('button', { class: 'icon-btn', onclick: () => app.go('home'), 'aria-label': 'На главную' }, icon('back')),
+      h('h2', {}, 'Обучение пройдено'),
+    ),
+    h('div', { class: 'stack pad' },
+      h('section', { class: 'card summary-hero' },
+        h('p', { class: 'formula' }, h('span', { class: 'badge-points big' }, `+${pts(TUTORIAL_POINTS)}`)),
+        h('p', { class: 'muted small' }, `Баланс: ${pts(app.points())}`),
+      ),
+      h('button', { class: 'btn btn-primary', onclick: () => app.go(destination) }, action[destination]),
+    ),
+  );
+}
 
 function renderSummary(app, root) {
   const day = app.finishShift();

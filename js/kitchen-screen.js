@@ -1,23 +1,24 @@
 // Экран 2. Кухня: гость с заказом, миссии дня, прилавок с доской, подача.
 import * as S from './state.js';
-import { STATIONS, SHIFT_SIZE, RANKS, FRY, STOVE } from './config.js';
+import { SHIFT_SIZE, FRY, STOVE, TUTORIAL_POINTS } from './config.js';
 import { layoutCounter, fullOrder, emptyBoard, portionCount, groupedLayers, tapIngredient, removeLayer, isEmpty, score, reaction, doneness, addCooked } from './kitchen.js';
 import { applyResult, missionDone } from './missions.js';
 import { openBook } from './book.js';
-import { h, icon, toast } from './ui.js';
+import { h, icon, pts, toast } from './ui.js';
 
-export function renderKitchen(app, root) {
-  const day = app.ensureDay();
-  if (day.done || day.idx >= SHIFT_SIZE) { app.go('summary'); return; }
+export function renderKitchen(app, root, { tutorial = false } = {}) {
+  const day = tutorial ? null : app.ensureDay();
+  if (day && (day.done || day.idx >= SHIFT_SIZE)) { app.go('summary'); return; }
 
   const w = app.week;
-  const rank = app.rank();
-  const guest = w.guests.find((g) => g.id === day.guests[day.idx]);
+  const guest = tutorial ? w.tutorial : w.guests.find((g) => g.id === day.guests[day.idx]);
   const order = fullOrder(guest, w);
   const ing = (id) => w.ingredients.find((x) => x.id === id);
   const board = emptyBoard();
   const art = w.counter && w.counter.img ? w.counter : null; // нарисованный прилавок
-  const person = personFor(guest, w, day);
+  const person = personFor(guest, w, day ?? { idx: 0 });
+  let served = false;
+  let recipeOpened = false;
 
   // --- Гость: заказ только словами, состав блюда в книге рецептов
   // Гость заезжает слева; после подачи в облачке его реакция, рядом лицо-эмоция.
@@ -29,15 +30,30 @@ export function renderKitchen(app, root) {
     face,
     bubble,
   );
+  const bookBtn = h('button', { type: 'button', class: 'book-btn', onclick: () => {
+    openBook(app, bookBtn, tutorial ? order.recipe.id : undefined);
+    recipeOpened = true;
+    drawGuide();
+  }, 'aria-label': 'Книга рецептов', title: 'Книга рецептов' }, icon('book'));
   const guestEl = h('section', { class: w.guestHall ? 'guest has-hall' : 'guest' },
     w.guestHall ? h('img', { class: 'guest-hall', src: w.guestHall, alt: '' }) : null,
     guestPic,
-    h('button', { type: 'button', class: 'book-btn', onclick: (e) => openBook(app, e.currentTarget), 'aria-label': 'Книга рецептов', title: 'Книга рецептов' }, icon('book')),
+    bookBtn,
   );
 
   // --- Миссии дня всегда на виду
-  const missions = day.missions.map((id) => w.missions.find((m) => m.id === id)).filter(Boolean);
+  const missions = day ? day.missions.map((id) => w.missions.find((m) => m.id === id)).filter(Boolean) : [];
   const missionsEl = h('ul', { class: 'k-missions', 'aria-label': 'Миссии дня' });
+  let retryPortion;
+  const guideText = tutorial ? h('span', { role: 'status' }) : null;
+  const retryBtn = tutorial ? h('button', {
+    type: 'button', hidden: true, onclick: () => {
+      if (!retryPortion) return;
+      removeLayer(board, retryPortion.id, retryPortion);
+      drawBoard();
+    },
+  }, 'Убрать слой') : null;
+  const guide = tutorial ? h('div', { class: 'k-guide' }, guideText, retryBtn) : null;
   function drawMissions(d, changed = []) {
     missionsEl.replaceChildren(...missions.map((m) => {
       const done = missionDone(d, m);
@@ -46,7 +62,7 @@ export function renderKitchen(app, root) {
         h('b', {}, done ? icon('check') : `${Math.min(d.progress[m.id] || 0, m.target)}/${m.target}`));
     }));
   }
-  drawMissions(day);
+  if (day) drawMissions(day);
 
   // --- Доска сборки
   const boardEl = h('section', { class: 'board', 'aria-label': 'Доска сборки' });
@@ -55,14 +71,23 @@ export function renderKitchen(app, root) {
   function drawBoard(pop) {
     boardEl.replaceChildren();
     drawBins();
+    drawGuide();
     if (isEmpty(board)) {
-      boardEl.append(h('p', { class: 'board-empty' }, 'Загляни в книгу рецептов и собери, что просит гость'));
+      boardEl.append(h('p', { class: 'board-empty' }, tutorial ? 'Здесь появится блюдо' : 'Загляни в книгу рецептов и собери, что просит гость'));
       serveBtn.disabled = true;
       return;
     }
     serveBtn.disabled = false;
     const hint = h('p', { class: 'board-hint' }, 'Нажми на слой, чтобы убрать');
     const base = board.base ? ing(board.base) : null;
+
+    if (base?.bowlLayer) {
+      boardEl.append(renderBowl(base, board, ing, pop, (id, portion) => {
+        removeLayer(board, id, portion);
+        drawBoard();
+      }), h('p', { class: 'board-hint' }, 'Нажми на ингредиент, чтобы убрать'));
+      return;
+    }
 
     // Модель сборки: если у основы есть картинки низа и верха (булка), рисуем блюдо сбоку.
     if (base && base.layer && base.layerTop) {
@@ -93,7 +118,7 @@ export function renderKitchen(app, root) {
     boardEl.append(stack, hint);
   }
 
-  // --- Прилавок: лотки с едой вокруг доски. Закрытые ингредиенты видны под замком.
+  // --- Прилавок: лотки с едой вокруг доски.
   const bins = new Map();
   const counter = h('section', { class: `counter ${art ? 'has-art' : ''}`, 'aria-label': 'Прилавок с ингредиентами' });
   if (art) {
@@ -103,26 +128,20 @@ export function renderKitchen(app, root) {
   layoutCounter(w.ingredients).forEach(({ ing: x, row, col }) => {
     const pos = { gridRow: row, gridColumn: col };
     if (!x) { counter.append(h('div', { class: 'bin is-empty', style: pos, 'aria-hidden': 'true' }, art ? null : h('span', { class: 'bin-tray' }))); return; }
-    const locked = (x.minRank || 1) > rank.id;
-    const st = STATIONS.find((s) => s.id === x.station);
-    const rankName = locked ? RANKS[x.minRank - 1].name : '';
     const el = h('button', {
       type: 'button',
-      class: `bin bin-${x.kind} ${locked ? 'is-locked' : ''}`,
+      class: `bin bin-${x.kind}`,
       style: pos,
-      'aria-label': locked ? `${x.name}, откроется на ранге ${rankName}` : x.name,
+      'aria-label': x.name,
       onclick: () => {
-        if (locked) { toast(`${x.name} откроется на ранге ${rankName}${st ? ` вместе со станцией «${st.name}»` : ''}`); return; }
         if (x.cook === 'fry') { toPan(x); return; }
         const r = tapIngredient(board, x);
         if (r === 'max') { toast(x.kind === 'base' ? 'Основа уже на доске' : 'Уже побольше'); return; }
         drawBoard(x.id);
       },
     },
-      art ? null : h('span', { class: 'bin-tray' }, ...pile(x),
-        locked ? h('span', { class: 'bin-lock' }, icon('lock'), rankName) : null),
+      art ? null : h('span', { class: 'bin-tray' }, ...pile(x)),
       !art || art.labels ? h('span', { class: 'bin-name' }, x.name) : null,
-      art && locked ? h('span', { class: 'bin-lock' }, icon('lock'), rankName) : null,
       h('b', { class: 'bin-count' }),
     );
     bins.set(x.id, el);
@@ -216,6 +235,7 @@ export function renderKitchen(app, root) {
       p.el.className = `pan is-on st-${st}`;
       p.bar.className = `fry is-on st-${st}`;
       p.label.textContent = { raw: 'Жарится…', ok: 'Готово! Снимай', burnt: 'Горит!' }[st];
+      drawGuide();
     }
   }
 
@@ -235,7 +255,8 @@ export function renderKitchen(app, root) {
     if (!free) { toast('Обе сковороды заняты'); return; }
     free.item = { id: x.id, qty: 1, start: performance.now(), fryArt: x.fryArt };
     drawPan(free); drawBins(); loop();
-    if (panel === 0 && fryHints < 2) { fryHints += 1; toast(`${x.name} жарится на плите справа →`); }
+    drawGuide();
+    if (!tutorial && panel === 0 && fryHints < 2) { fryHints += 1; toast(`${x.name} жарится на плите справа →`); }
   }
 
   function takeOff(p) {
@@ -248,7 +269,9 @@ export function renderKitchen(app, root) {
     drawPan(p);
     drawBoard(x.id);
     updateStoveBtn();
-    toast({ ok: `${x.name} на доске`, raw: `${x.name} сыровато, но уже на доске`, burnt: `${x.name} подгорело. Можно убрать с доски и пожарить заново` }[cook]);
+    if (!tutorial) {
+      toast({ ok: `${x.name} на доске`, raw: `${x.name} сыровато, но уже на доске`, burnt: `${x.name} подгорело. Можно убрать с доски и пожарить заново` }[cook]);
+    }
   }
 
   let raf = 0;
@@ -274,7 +297,12 @@ export function renderKitchen(app, root) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   track.addEventListener('scroll', () => {
     const i = Math.round(track.scrollLeft / track.clientWidth);
-    if (i !== panel) { panel = i; updateStoveBtn(); serveBar.classList.toggle('on-stove', panel === 1 && !served); }
+    if (i !== panel) {
+      panel = i;
+      updateStoveBtn();
+      serveBar.classList.toggle('on-stove', panel === 1 && !served);
+      drawGuide();
+    }
   }, { passive: true });
   const stoveLabel = h('span', {});
   const stoveIcon = h('span', {});
@@ -296,28 +324,91 @@ export function renderKitchen(app, root) {
   }
   updateStoveBtn();
 
+  let guideTarget;
+  function drawGuide() {
+    if (!guide) return;
+    const pan = pans.find((p) => p.item);
+    const missing = order.need.find((id) => portionCount(board, id) < (order.more.includes(id) ? 2 : 1));
+    const issues = score(board, order, w).lines;
+    const cookIssue = issues.find(({ type }) => type === 'raw' || type === 'burnt');
+    retryPortion = null;
+    let message;
+    let target;
+    if (served) {
+      message = `Первый заказ готов. Твоя награда +${pts(TUTORIAL_POINTS)}`;
+    } else if (pan) {
+      if (panel === 0) {
+        message = 'Открой плиту, чтобы проверить прожарку.';
+        target = stoveBtn;
+      } else {
+        message = { ok: 'Готово! Нажми на сковороду, чтобы снять мясо.', burnt: 'Мясо подгорело. Сними его и попробуй ещё раз.' }[pan.state]
+          || 'Дождись зелёной зоны на шкале.';
+        target = pan.state === 'ok' || pan.state === 'burnt' ? pan.el : null;
+      }
+    } else if (panel === 1) {
+      message = 'Вернись к прилавку, чтобы закончить бургер.';
+      target = stoveBtn;
+    } else if (!recipeOpened) {
+      message = 'Открой книгу, чтобы посмотреть рецепт заказа.';
+      target = bookBtn;
+    } else if (board.base !== order.base) {
+      message = 'Начни с булки. Нажми на её лоток.';
+      target = bins.get(order.base);
+    } else if (cookIssue) {
+      message = `${cookIssue.text}. Убери этот слой и обжарь новую порцию.`;
+      retryPortion = board.layers.find(({ id, cook }) => id === cookIssue.id && cook === cookIssue.type);
+    } else if (missing) {
+      const item = ing(missing);
+      const name = item.name.toLowerCase();
+      if (item.cook === 'fry') message = `Нажми на лоток «${item.name}». Мясо отправится на плиту.`;
+      else if (order.more.includes(missing)) message = portionCount(board, missing)
+        ? `Гость просил побольше. Нажми на лоток «${item.name}» ещё раз.`
+        : `Гость просил побольше. Нажми на лоток «${item.name}» дважды.`;
+      else message = `Добавь ${name}.`;
+      target = bins.get(missing);
+    } else if (issues.length) {
+      message = `${issues[0].text}. Нажми на лишний слой, чтобы убрать его.`;
+    } else {
+      message = 'Заказ собран. Нажми «Подать».';
+      target = serveBtn;
+    }
+    if (guideText.textContent !== message) guideText.textContent = message;
+    retryBtn.hidden = !retryPortion;
+    guideTarget?.classList.remove('guide-target');
+    guideTarget = target;
+    guideTarget?.classList.add('guide-target');
+  }
+
   // --- Подача: гость пробует и реагирует, миссии обновляются прямо на экране
-  let served = false;
   function serve() {
     if (served) { next(); return; }
-    served = true;
     const res = score(board, order, w);
-    const result = {
-      guestId: guest.id,
-      text: guest.text,
-      dish: order.dish,
-      baseOk: board.base === order.base,
-      items: groupedLayers(board).map((l) => l.id),
-      accuracy: res.accuracy,
-      tone: res.tone,
-    };
-    let changed = [];
-    S.update((s) => {
-      changed = applyResult(s.day, w, result);
-      s.day.results.push(result);
-      s.day.idx += 1;
-    });
-    const d = S.get().day;
+    if (tutorial && (!recipeOpened || pans.some((p) => p.item) || res.accuracy < 100)) {
+      toast(guideText.textContent);
+      return;
+    }
+    served = true;
+    if (tutorial) {
+      if (!S.completeTutorial()) { app.go('home'); return; }
+      drawGuide();
+    } else {
+      const result = {
+        guestId: guest.id,
+        text: guest.text,
+        dish: order.dish,
+        baseOk: board.base === order.base,
+        items: groupedLayers(board).map((l) => l.id),
+        accuracy: res.accuracy,
+        tone: res.tone,
+      };
+      let changed;
+      S.update((s) => {
+        changed = applyResult(s.day, w, result);
+        s.day.results.push(result);
+        s.day.idx += 1;
+      });
+      drawMissions(S.get().day, changed);
+    }
 
     guestPic.classList.remove('arrive');
     guestPic.classList.add(`react-${res.tone}`);
@@ -326,18 +417,17 @@ export function renderKitchen(app, root) {
     bubbleText.textContent = `«${reaction(res, w, person.fem)}»`;
     bubble.append(h('span', { class: `verdict-chip v-${res.tone}` }, `${res.verdict} ${res.accuracy}%`));
     fitBubble(bubbleText);
-    drawMissions(d, changed);
     counter.classList.add('is-served');
     stoveEl.classList.add('is-served');
 
-    const last = d.idx >= SHIFT_SIZE;
-    serveBtn.textContent = last ? 'Итог смены' : 'Следующий гость';
+    serveBtn.textContent = tutorial ? 'Итог обучения' : S.get().day.idx >= SHIFT_SIZE ? 'Итог смены' : 'Следующий гость';
     serveBtn.disabled = false;
     serveBtn.focus({ preventScroll: true });
   }
 
   // Гость уходит вправо, следующий заезжает слева.
   function next() {
+    if (tutorial) { app.go('tutorial-result'); return; }
     const last = S.get().day.idx >= SHIFT_SIZE;
     serveBtn.disabled = true;
     guestPic.classList.add('leave');
@@ -353,19 +443,83 @@ export function renderKitchen(app, root) {
   root.append(
     h('header', { class: 'topbar' },
       h('button', { class: 'icon-btn', onclick: () => app.go('home'), 'aria-label': 'На главную' }, icon('back')),
-      h('h2', {}, `Гость ${day.idx + 1} из ${SHIFT_SIZE}`),
-      h('ol', { class: 'dots', 'aria-hidden': 'true' },
-        ...Array.from({ length: SHIFT_SIZE }, (_, i) => h('li', { class: i < day.idx ? `done res-${day.results[i]?.tone}` : i === day.idx ? 'now' : '' }))),
+      h('h2', {}, tutorial ? 'Учебный заказ' : `Гость ${day.idx + 1} из ${SHIFT_SIZE}`),
+      day ? h('ol', { class: 'dots', 'aria-hidden': 'true' },
+        ...Array.from({ length: SHIFT_SIZE }, (_, i) => h('li', { class: i < day.idx ? `done res-${day.results[i]?.tone}` : i === day.idx ? 'now' : '' }))) : null,
     ),
     h('div', { class: 'kitchen' },
       guestEl,
-      missionsEl,
+      guide ?? missionsEl,
       track,
       serveBar,
     ),
   );
   drawBoard();
   fitBubble(bubbleText);
+}
+
+// Координаты центра и ширина порции в процентах от размера миски.
+const BOWL_POSITIONS = [
+  [],
+  [[50, 49, 65]],
+  [[34, 52, 51], [65, 47, 48]],
+  [[34, 54, 45], [65, 50, 41], [48, 28, 32]],
+  [[33, 56, 40], [65, 54, 39], [37, 29, 29], [63, 28, 29]],
+];
+
+function bowlPositions(count) {
+  if (count < BOWL_POSITIONS.length) return BOWL_POSITIONS[count];
+  const columns = count < 8 ? 3 : 4;
+  const rows = Math.ceil(count / columns);
+  const columnGap = columns === 3 ? 22 : 16;
+  const rowGap = rows === 2 ? 27 : 18;
+  const width = columns === 3 ? 30 : 23;
+  return Array.from({ length: count }, (_, i) => {
+    const row = Math.floor(i / columns);
+    const inRow = Math.min(columns, count - row * columns);
+    const x = 50 + (i % columns - (inRow - 1) / 2) * columnGap;
+    const y = 48 + (row - (rows - 1) / 2) * rowGap;
+    return [x, y, width];
+  });
+}
+
+function renderBowl(base, board, ingredient, pop, remove) {
+  const sortOrder = { grain: 0, protein: 1, side: 2 };
+  const groups = groupedLayers(board).map(({ id }) => ({
+    item: ingredient(id),
+    portions: board.layers.filter((portion) => portion.id === id),
+  }));
+  const food = groups.filter(({ item }) => item.kind !== 'sauce')
+    .sort((a, b) => (sortOrder[a.item.kind] ?? 3) - (sortOrder[b.item.kind] ?? 3));
+  const sauces = groups.filter(({ item }) => item.kind === 'sauce');
+  const positions = bowlPositions(food.length);
+
+  const part = (group, [x, y, width]) => {
+    const { item, portions } = group;
+    const last = portions.at(-1);
+    return h('button', {
+      type: 'button', class: `bowl-part${item.kind === 'sauce' ? ' bowl-sauce' : ''}`,
+      style: { left: `${x}%`, top: `${y}%`, width: `${width}%` },
+      'aria-label': `Убрать: ${item.name}`, onclick: () => remove(item.id, last),
+    }, ...portions.map((portion) => h('span', { class: `bowl-piece ${cookCls(portion)}` },
+      h('img', { class: pop === item.id && portion === last ? 'pop' : null, src: item.bowlLayer || item.img, alt: '' }))));
+  };
+
+  const main = food.findIndex(({ item }) => item.kind === 'protein');
+  const [mainX, mainY] = positions[Math.max(0, main)] || [50, 49];
+  const spreadSauces = sauces.length > 1 || food.length > 4;
+  const sauceY = food.length ? (spreadSauces ? 77 : mainY + 14) : 49;
+  const sauceParts = sauces.map((group, i) => {
+    const x = spreadSauces ? 50 + (i - (sauces.length - 1) / 2) * 21 : mainX;
+    return part(group, [x, sauceY, food.length ? 23 : 27]);
+  });
+  const model = h('div', { class: 'bowl-art' },
+    h('button', { type: 'button', class: 'bowl-base', 'aria-label': `Убрать: ${base.name}`, onclick: () => remove(base.id) },
+      h('img', { src: base.bowlLayer, alt: '' })),
+    ...food.map((group, i) => part(group, positions[i])),
+    ...sauceParts,
+  );
+  return h('div', { class: 'bowl-area' }, model);
 }
 
 // Кто пришёл: у гостя своя картинка (поле img) или человек из people недели.

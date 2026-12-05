@@ -1,5 +1,5 @@
 // Состояние игры. localStorage обёрнут в try/catch: без него игра работает в памяти.
-import { RANKS } from './config.js';
+import { RANKS, TUTORIAL_POINTS } from './config.js';
 
 const KEY = 'shef-dnya.v1';
 
@@ -15,6 +15,7 @@ function defaults() {
     lastOrderDate: todayISO(),// первая доставка: от неё считаем 30 дней жизни баллов
     cart: [],                 // блюда за баллы к следующему заказу
     payNext: 0,               // баллы, отложенные на оплату следующего заказа (1 балл = 1 ₽)
+    tutorialDone: false,
     day: null,                // игровой день: смена, миссии, прогресс
   };
 }
@@ -50,6 +51,17 @@ export function update(fn) {
   fn(get());
   save();
   return memory;
+}
+
+export function completeTutorial() {
+  if (get().tutorialDone) return false;
+  const stored = read();
+  if (stored?.tutorialDone) { memory = stored; return false; }
+  update((s) => {
+    s.tutorialDone = true;
+    s.points += TUTORIAL_POINTS;
+  });
+  return true;
 }
 
 export function resetAll() {

@@ -22,11 +22,6 @@ function open(app) {
     app.go('home');
   };
 
-  const opens = (r) => {
-    const items = app.week.ingredients.filter((x) => (x.minRank || 1) > 1 && x.minRank <= r.id).map((x) => x.name.toLowerCase());
-    return items.length ? `+ ${items.join(', ')}` : 'базовая кухня';
-  };
-
   const panel = h('div', { class: 'sheet-backdrop', onclick: (e) => { if (e.target === e.currentTarget) close(); } },
     h('div', { class: 'sheet demo', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Демо-панель' },
       h('div', { class: 'demo-head' },
@@ -37,7 +32,7 @@ function open(app) {
       h('p', { class: 'caps' }, 'Ранг'),
       h('div', { class: 'demo-ranks' }, ...RANKS.map((r) => h('button', {
         class: `demo-opt ${r.id === rank.id ? 'is-on' : ''}`, onclick: () => setRank(r),
-      }, h('b', {}, `${r.name} ${fmtMult(r.mult)}`), h('span', {}, opens(r))))),
+      }, h('b', {}, `${r.name} ${fmtMult(r.mult)}`)))),
 
       h('p', { class: 'caps' }, 'Действия'),
       h('div', { class: 'demo-row' },

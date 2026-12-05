@@ -3,7 +3,13 @@
   "title": "Неделя 1",
   "weekDish": {
     "name": "Боул с индейкой",
-    "img": "img/scenes/bowl.jpg"
+    "img": "img/scenes/bowl.jpg",
+    "recipe": "bowl-turkey"
+  },
+  "tutorial": {
+    "recipe": "burger-chicken",
+    "text": "Бургер с курицей, салата побольше!",
+    "more": ["lettuce"]
   },
   "counter": {
     "img": "img/cooking/counter.webp",
@@ -69,7 +75,8 @@
         "img/cooking/fry/beef-seared.webp"
       ],
       "layer": "img/cooking/burger/beef.webp",
-      "layerOverlap": 19
+      "layerOverlap": 19,
+      "bowlLayer": "img/cooking/bowl/beef.webp"
     },
     {
       "id": "chicken",
@@ -86,7 +93,8 @@
         "img/cooking/fry/chicken-seared.webp"
       ],
       "layer": "img/cooking/burger/chicken.webp",
-      "layerOverlap": 18
+      "layerOverlap": 18,
+      "bowlLayer": "img/cooking/bowl/chicken.webp"
     },
     {
       "id": "turkey",
@@ -103,7 +111,8 @@
         "img/cooking/fry/turkey-seared.webp"
       ],
       "layer": "img/cooking/burger/turkey.webp",
-      "layerOverlap": 19
+      "layerOverlap": 19,
+      "bowlLayer": "img/cooking/bowl/turkey.webp"
     },
     {
       "id": "bacon",
@@ -114,21 +123,21 @@
         1,
         5
       ],
-      "minRank": 2,
-      "station": "grill",
       "cook": "fry",
       "fryArt": [
         "img/cooking/fry/bacon-raw.webp",
         "img/cooking/fry/bacon-seared.webp"
       ],
       "layer": "img/cooking/burger/bacon.webp",
-      "layerOverlap": 15
+      "layerOverlap": 15,
+      "bowlLayer": "img/cooking/bowl/bacon.webp"
     },
     {
       "id": "bowl",
       "name": "Миска",
       "kind": "base",
       "img": "img/ingredients/bowl.svg",
+      "bowlLayer": "img/cooking/bowl/bowl.webp",
       "slot": [
         2,
         1
@@ -139,6 +148,7 @@
       "name": "Рис",
       "kind": "grain",
       "img": "img/ingredients/rice.svg",
+      "bowlLayer": "img/cooking/bowl/rice.webp",
       "slot": [
         3,
         1
@@ -153,8 +163,7 @@
         4,
         1
       ],
-      "minRank": 3,
-      "station": "wok"
+      "bowlLayer": "img/cooking/bowl/noodles.webp"
     },
     {
       "id": "sauce_tomato",
@@ -166,7 +175,8 @@
         5
       ],
       "layer": "img/cooking/burger/sauce_tomato.webp",
-      "layerOverlap": 9
+      "layerOverlap": 9,
+      "bowlLayer": "img/cooking/bowl/sauce-tomato.webp"
     },
     {
       "id": "sauce_white",
@@ -178,7 +188,8 @@
         5
       ],
       "layer": "img/cooking/burger/sauce_white.webp",
-      "layerOverlap": 8
+      "layerOverlap": 8,
+      "bowlLayer": "img/cooking/bowl/sauce-white.webp"
     },
     {
       "id": "mustard",
@@ -189,10 +200,9 @@
         4,
         5
       ],
-      "minRank": 4,
-      "station": "toppings",
       "layer": "img/cooking/burger/mustard.webp",
-      "layerOverlap": 9
+      "layerOverlap": 9,
+      "bowlLayer": "img/cooking/bowl/mustard.webp"
     },
     {
       "id": "cheese",
@@ -204,7 +214,8 @@
         1
       ],
       "layer": "img/cooking/burger/cheese.webp",
-      "layerOverlap": 23
+      "layerOverlap": 23,
+      "bowlLayer": "img/cooking/bowl/cheese.webp"
     },
     {
       "id": "cucumber",
@@ -216,7 +227,8 @@
         2
       ],
       "layer": "img/cooking/burger/cucumber.webp",
-      "layerOverlap": 12
+      "layerOverlap": 12,
+      "bowlLayer": "img/cooking/bowl/cucumber.webp"
     },
     {
       "id": "lettuce",
@@ -228,7 +240,8 @@
         3
       ],
       "layer": "img/cooking/burger/lettuce.webp",
-      "layerOverlap": 15
+      "layerOverlap": 15,
+      "bowlLayer": "img/cooking/bowl/lettuce.webp"
     },
     {
       "id": "tomato",
@@ -240,7 +253,8 @@
         4
       ],
       "layer": "img/cooking/burger/tomato.webp",
-      "layerOverlap": 15
+      "layerOverlap": 15,
+      "bowlLayer": "img/cooking/bowl/tomato.webp"
     },
     {
       "id": "red_onion",
@@ -251,10 +265,9 @@
         5,
         5
       ],
-      "minRank": 4,
-      "station": "toppings",
       "layer": "img/cooking/burger/red-onion.webp",
-      "layerOverlap": 11
+      "layerOverlap": 11,
+      "bowlLayer": "img/cooking/bowl/red-onion.webp"
     }
   ],
   "recipes": [
@@ -290,6 +303,13 @@
         "tomato",
         "sauce_white"
       ]
+    },
+    {
+      "id": "bowl-turkey",
+      "dish": "bowl",
+      "name": "Боул с индейкой",
+      "img": "img/menu/turkey-bowl.webp",
+      "items": ["rice", "turkey", "sauce_white"]
     }
   ],
   "guests": [
@@ -451,6 +471,20 @@
         "bacon",
         "mustard"
       ]
+    },
+    {
+      "id": "g14",
+      "minRank": 1,
+      "recipe": "bowl-turkey",
+      "text": "Боул с индейкой, пожалуйста"
+    },
+    {
+      "id": "g15",
+      "minRank": 1,
+      "recipe": "bowl-turkey",
+      "text": "Боул с индейкой, риса побольше и без соуса",
+      "no": ["sauce_white"],
+      "more": ["rice"]
     }
   ],
   "missions": [
@@ -473,7 +507,14 @@
       "type": "ingredient",
       "ingredient": "turkey",
       "target": 2,
-      "text": "2 бургера с индейкой"
+      "text": "2 блюда с индейкой"
+    },
+    {
+      "id": "m-bowl",
+      "type": "dish",
+      "dish": "bowl",
+      "target": 1,
+      "text": "Приготовь боул"
     },
     {
       "id": "m-perfect",
@@ -502,7 +543,7 @@
       "kind": "week",
       "label": "Блюдо недели",
       "name": "Боул с индейкой",
-      "price": 250,
+      "price": 210,
       "oldPrice": 417,
       "img": "img/menu/turkey-bowl.webp"
     },

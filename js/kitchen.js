@@ -43,12 +43,6 @@ export function fullOrder(guest, week) {
   };
 }
 
-// Ранг, с которого доступен рецепт: по самому «старшему» ингредиенту.
-export function recipeRank(recipe, week) {
-  const ids = [...recipe.items, week.dishes[recipe.dish].base];
-  return Math.max(1, ...ids.map((id) => week.ingredients.find((x) => x.id === id)?.minRank || 1));
-}
-
 // Каждая порция занимает своё место в стопке слоёв, от низа к верху.
 export function emptyBoard() {
   return { base: null, layers: [] };

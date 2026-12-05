@@ -13,17 +13,18 @@ function shuffle(a) {
 }
 
 // Случайные гости с учётом ранга: гости своего ранга выпадают чаще.
-function pickGuests(pool, rank) {
+function pickGuests(pool, rank, weekRecipe) {
   const eligible = pool.filter((g) => g.minRank <= rank);
   const bag = [];
   eligible.forEach((g) => {
     const w = g.minRank === rank ? 3 : 1;
     for (let i = 0; i < w; i++) bag.push(g);
   });
-  const picked = [];
-  for (const g of shuffle(bag)) {
-    if (!picked.includes(g)) picked.push(g);
-    if (picked.length === SHIFT_SIZE) break;
+  const ranked = [...new Set(shuffle(bag))];
+  const picked = ranked.slice(0, SHIFT_SIZE);
+  const featured = ranked.find((g) => g.recipe === weekRecipe);
+  if (featured && !picked.some((g) => g.recipe === weekRecipe)) {
+    picked[Math.floor(Math.random() * picked.length)] = featured;
   }
   return picked;
 }
@@ -43,7 +44,7 @@ export function newDay(week, rank) {
   const missionPool = week.missions.filter((m) => (m.minRank || 1) <= rank);
   let best = null;
   for (let attempt = 0; attempt < 300; attempt++) {
-    const guests = pickGuests(week.guests, rank);
+    const guests = pickGuests(week.guests, rank, week.weekDish?.recipe);
     const missions = shuffle(missionPool).filter((m) => capacity(m, guests, week) >= m.target).slice(0, MISSIONS_PER_DAY);
     if (missions.length === MISSIONS_PER_DAY) { best = { guests, missions }; break; }
     if (!best || missions.length > best.missions.length) best = { guests, missions };

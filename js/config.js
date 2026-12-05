@@ -1,17 +1,10 @@
 // Постоянные настройки игры. Меню первой недели хранится в data/week-1.json.
 
 export const RANKS = [
-  { id: 1, name: 'Поварёнок', weeks: 0, mult: 1,    opens: 'кухня: бургеры и боулы' },
-  { id: 2, name: 'Повар',     weeks: 1, mult: 1.25, opens: 'гриль и новые ингредиенты' },
-  { id: 3, name: 'Су-шеф',    weeks: 4, mult: 1.5,  opens: 'вок и новые ингредиенты' },
-  { id: 4, name: 'Шеф',       weeks: 8, mult: 2,    opens: 'добавки к бургерам' },
-];
-
-// Ранг открывает новые ингредиенты на прилавке по полям station и minRank.
-export const STATIONS = [
-  { id: 'grill',   name: 'Гриль',   minRank: 2, img: 'img/scenes/grill.jpg' },
-  { id: 'wok',     name: 'Вок',     minRank: 3, img: 'img/scenes/wok.jpg' },
-  { id: 'toppings', name: 'Добавки', minRank: 4 },
+  { id: 1, name: 'Поварёнок', weeks: 0, mult: 1 },
+  { id: 2, name: 'Повар',     weeks: 1, mult: 1.25 },
+  { id: 3, name: 'Су-шеф',    weeks: 4, mult: 1.5 },
+  { id: 4, name: 'Шеф',       weeks: 8, mult: 2 },
 ];
 
 // Точность. Числа черновые.
@@ -27,6 +20,7 @@ export const ACCURACY = {
 };
 
 export const SHIFT_SIZE = 5;
+export const TUTORIAL_POINTS = 100;
 export const MISSIONS_PER_DAY = 3;
 export const MISSION_POINTS = 10;  // базовых баллов за миссию, до 30 в день
 export const POINTS_TTL_DAYS = 30; // баллы живут 30 дней от последнего заказа
